@@ -1,0 +1,23 @@
+# META INTERIOR — 메타 오피스 (인테리어 회사 버전)
+
+meta-nuritech 시스템(3D 스크롤 투어, 관리자 CMS, 안드로이드 리셉셔니스트, 배너, 음성, PWA)을 재사용하고 디자인을 새로 만든 버전입니다.
+
+## 구성
+- 로비: 화이트 마블 아치 + 우드 슬랫 월 + 마블 리셉션 + 유리 커튼월 (시안 2번)
+- 쇼룸 4개 (모두 직사각형): 카페 / VIP 피부과(상담실·시술실·회복실·원장실) / 이탈리안 레스토랑 / 5성급 스위트(거실·침실·대형 욕실·샤워실·드레싱룸)
+- 투어 정류장 13개 (`js/nav/paths.js`의 `STOPS`)
+
+## 폴더
+- `js/config.js` 브랜드(`BRAND`) / `js/world/layout.js` 방 배치
+- `js/world/lobby/*` 로비, `js/world/rooms/*` 쇼룸 (`kit.js` = 공용 가구·벽 도구)
+- `js/world/corridor.js` 복도, `js/nav/*` 이동, `js/engine/*` 조명·반사
+- `admin/` 관리자, `data/content.json` 콘텐츠
+
+## 회사명 바꾸기
+`js/config.js`의 `BRAND`(현재 임시명 META INTERIOR)와 `index.html`, `admin/index.html`의 제목 문구를 수정하세요. 로고 글자는 M·A·O 등 `js/core/wordmark.js`에 정의된 글자만 지원합니다.
+
+## 쇼룸 추가
+`js/world/rooms/`에 새 파일을 만들어 `HALLS[n]`을 등록, `layout.js`(`WORLD.rooms`, `HALL_KEYS`), `paths.js`(`STOPS`, `SEGS`), `index.html` 스크립트 순서를 추가합니다.
+
+## 관리자
+기존 누리텍의 `admin/vault.json`은 보안상 포함하지 않았습니다. 새 저장소/토큰으로 관리자 금고를 새로 설정하세요.

@@ -1,0 +1,17 @@
+{
+  "name": "META INTERIOR 메타 오피스",
+  "short_name": "META INTERIOR",
+  "description": "META INTERIOR 3D 메타 오피스 · 카페, 병원, 레스토랑, 호텔 스위트 인테리어 쇼룸",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
