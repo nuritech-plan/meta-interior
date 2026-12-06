@@ -32,7 +32,9 @@ const halo = (g, x,y,z, r, color='#ffdca8', op=.3, ry=0) => { const m = plane(g,
 
 /* 방 입구 이동 버튼: 벽에 붙는 황동 원형 버튼 + 이름표. 누르면 stop(정차 지점 번호)으로 걸어간다.
    ry: 버튼이 바라보는 방향(벽의 법선), zone: 방 번호 */
-function doorButton(g, zone, x,y,z, ry, name, stop, arrow='→'){
+function doorButton(g, zone, x,y,z, ry, name, stop, target){
+  /* 화살표: 문(target=[x,z]) 쪽을 가리킨다. 버튼 그림의 오른쪽 방향은 월드의 (cos ry, -sin ry) */
+  const arrow = ((target[0]-x)*Math.cos(ry) - (target[1]-z)*Math.sin(ry)) >= 0 ? '→' : '←';
   const b = new THREE.Group(); b.position.set(x,y,z); b.rotation.y = ry; g.add(b);
   mesh(b, new THREE.CircleGeometry(.27,44), M.blackMetal, 0,0,.012);
   const ring = mesh(b, new THREE.TorusGeometry(.27,.02,8,56), M.brass, 0,0,.016);
@@ -121,23 +123,23 @@ function kTable(B, x, z, o={}){
 /* 사각 탁자 (다리 네 개) */
 function kTableRect(B, x, z, w, d, yaw, o={}){
   const L = frameOf(B,x,z,yaw), h = o.h || .74, top = o.top || M.walnut, leg = o.leg || M.brass;
-  L(slb(w,.04,d,.02,.008), top, 0,h-.02,0, -PI/2); 
+  L(slb(w,d,.04,.02,.008), top, 0,h-.02,0, -PI/2); 
   for (const sx of [-1,1]) for (const sz of [-1,1]) L(cyl(.02,.016,h-.04,10), leg, sx*(w/2-.07),(h-.04)/2,sz*(d/2-.07));
 }
 /* 소파: w 길이, d 깊이, mat 천. o: arm(팔걸이 폭, 0 이면 없음), back(등받이 높이) */
 function kSofa(B, x, z, yaw, w, d, mat, o={}){
   const L = frameOf(B,x,z,yaw), arm = o.arm === undefined ? .2 : o.arm, bk = o.back || .42, leg = o.leg || M.blackMetal;
-  L(slb(w,.2,d,.06,.03), mat, 0,.25,0, -PI/2);                                   // 받침
+  L(slb(w,d,.2,.06,.03), mat, 0,.25,0, -PI/2);                                   // 받침
   const n = Math.max(1, Math.round((w-arm*2)/.8)), cw = (w-arm*2)/n;
-  for (let k=0;k<n;k++){ const cx = -w/2+arm+cw*(k+.5); L(slb(cw-.015,.14,d-.2,.07,.03), mat, cx,.42,.08, -PI/2); L(slb(cw-.015,bk,.2,.08,.03), mat, cx,.4+bk/2,-d/2+.13, -.14); }
-  if (arm > 0) for (const s of [-1,1]) L(slb(arm,.24,d,.07,.03), mat, s*(w/2-arm/2),.5,0, -PI/2);
+  for (let k=0;k<n;k++){ const cx = -w/2+arm+cw*(k+.5); L(slb(cw-.015,d-.2,.14,.07,.03), mat, cx,.42,.08, -PI/2); L(slb(cw-.015,bk,.2,.08,.03), mat, cx,.4+bk/2,-d/2+.13, -.14); }
+  if (arm > 0) for (const s of [-1,1]) L(slb(arm,d,.24,.07,.03), mat, s*(w/2-arm/2),.5,0, -PI/2);
   for (const sx of [-1,1]) for (const sz of [-1,1]) L(cyl(.02,.014,.13,8), leg, sx*(w/2-.1),.065,sz*(d/2-.1));
 }
 function kArmchair(B, x, z, yaw, mat, o={}){
   const L = frameOf(B,x,z,yaw), leg = o.leg || M.brass;
-  L(slb(.82,.22,.78,.1,.03), mat, 0,.3,0, -PI/2); L(slb(.62,.14,.62,.08,.03), mat, 0,.46,.06, -PI/2);
+  L(slb(.82,.78,.22,.1,.03), mat, 0,.3,0, -PI/2); L(slb(.62,.62,.14,.08,.03), mat, 0,.46,.06, -PI/2);
   L(slb(.78,.5,.2,.1,.03), mat, 0,.68,-.3, -.15);
-  for (const s of [-1,1]) L(slb(.14,.26,.7,.06,.02), mat, s*.34,.5,0, -PI/2);
+  for (const s of [-1,1]) L(slb(.14,.7,.26,.06,.02), mat, s*.34,.5,0, -PI/2);
   for (const sx of [-1,1]) for (const sz of [-1,1]) L(cyl(.016,.011,.15,8), leg, sx*.32,.075,sz*.3);
 }
 /* 바 스툴 */

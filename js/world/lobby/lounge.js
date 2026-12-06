@@ -54,7 +54,7 @@ function buildLounge(g){
   loungeSet(g, 3.6, 13.8, PI/2, { w:2.6, gap:1.8, sofa:X.boucle });
   /* 입구 쪽 긴 벤치 */
   const Bn = new Batch();
-  for (const s of [-1,1]){ Bn.add(roundedSlab(3.4,.16,1.0,.06,.03), X.leatherCream, s*6.0-.4,.5,17.6); Bn.add(roundedSlab(3.2,.1,.8,.06,.03), M.marbleWhite, s*6.0-.4,.38,17.6); Bn.box(3.0,.28,.7, M.blackMetal, s*6.0-.4,.14,17.6); }
+  for (const s of [-1,1]){ Bn.add(roundedSlab(3.4,1.0,.16,.06,.03), X.leatherCream, s*6.0-.4,.5,17.6, -PI/2); Bn.add(roundedSlab(3.2,.8,.1,.06,.03), M.marbleWhite, s*6.0-.4,.38,17.6, -PI/2); Bn.box(3.0,.28,.7, M.blackMetal, s*6.0-.4,.14,17.6); }
   Bn.flush(g, { cast:true, receive:true });
   /* 접수 앞 플로어 램프와 조각 같은 큰 꽃병 */
   const FB = new Batch();

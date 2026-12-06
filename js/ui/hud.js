@@ -42,6 +42,11 @@ const HUD = {
     const trip = Tour.trip, intro = STATE.intro, away = Tour.at > 0 || !!trip;
     if (intro > 4.9) this.set('in', true, () => $('#menu').classList.add('in'));
     this.set('away', away, v => { $('#menu').classList.toggle('away', v); $('#topbar').classList.toggle('show', v); });
+    this.set('aroundBtn', !(intro > 4.9 && !trip && !Meet.on), v => $('#around').hidden = v);
+    const scanning = !!(Tour.scan && !Tour.scan.ret);
+    this.set('aroundOn', scanning, v => { const b = $('#around'); b.setAttribute('aria-pressed', v); b.textContent = v ? '멈추기' : '둘러보기'; });
+    const inRoom = !trip && STOPS[Tour.at].room;
+    this.set('leave', !!inRoom, v => { $('#leave').hidden = !v; document.body.classList.toggle('in-room', v); });
     this.set('meetBtn', !(intro > 4.9 && !away), v => $('#meet').hidden = v);
     this.set('card', !trip && Tour.at > 0 ? Tour.at : -1, i => this.card(i));
     /* 로비에서 스크롤한 만큼 첫 전시관 메뉴가 채워진다 */

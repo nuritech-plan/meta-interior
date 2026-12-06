@@ -25,9 +25,9 @@ function setupLights(){
   scene.add(shadowSpot, shadowSpot.target);
   for (let i=0;i<4;i++){ const p = new THREE.PointLight('#ffffff', 1, 8, 1.8); scene.add(p); lamps.push(p); tmpC.push(new THREE.Color()); }
 }
-function applyLights(s){
-  const i = Math.min(Math.floor(s), LIGHTS.length-2), k = smooth(clamp(s - i,0,1)), A = LIGHTS[i], B = LIGHTS[i+1];
-  renderer.toneMappingExposure = lerp(A.exp,B.exp,k); hemi.intensity = lerp(A.hemi,B.hemi,k); shadowSpot.intensity = lerp(A.spot,B.spot,clamp(s*1.4,0,1));
+function applyLights(light){
+  const [ia, ib, k] = light, A = LIGHTS[ia], B = LIGHTS[ib];
+  renderer.toneMappingExposure = lerp(A.exp,B.exp,k); hemi.intensity = lerp(A.hemi,B.hemi,k); shadowSpot.intensity = lerp(A.spot,B.spot,clamp(k*1.4,0,1));
   lamps.forEach((p,n)=>{ const a = A.l[n], b = B.l[n];
     p.position.set(lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k));
     p.color.set(a[3]).lerp(tmpC[n].set(b[3]),k); p.intensity = lerp(a[4],b[4],k); p.distance = lerp(a[5],b[5],k); });

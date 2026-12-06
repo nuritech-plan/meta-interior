@@ -64,3 +64,10 @@ body.voice-wait #card .listen{display:block}
 #bubble.show{opacity:1}
 /* 세로 화면: 접수원 몸통 왼쪽에 붙는다 */
 #bubble.side{transform:translate(-100%,-50%);text-wrap:balance;font-size:12px;padding:9px 10px;border-radius:14px 14px 4px 14px}
+
+/* 방에서 나가기: 방 안에 있을 때 화면 아래쪽 가운데 */
+#leave{position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);height:38px;padding:0 22px;border:0;border-radius:20px;background:var(--btn-on);color:var(--ivory);font-size:13.5px;font-weight:600;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+#leave[hidden]{display:none}
+#leave:hover{filter:brightness(1.12)}
+body.in-room #card{bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}
+#tools button[hidden]{display:none}

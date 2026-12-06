@@ -43,7 +43,7 @@
       const sz = z1-.5;
       B.add(texBox(8.4,.18,.62,1), X.velvetGreen, -3.4,.28,sz); B.add(texBox(8.4,.5,.16,1), X.velvetGreen, -3.4,.62,sz+.26);
       B.box(8.4,.12,.58, M.walnutDark, -3.4,.06,sz);
-      for (let k=0;k<4;k++){ const tx = -6.4+k*2.2; kTable(B, tx, sz-1.05, { r:.38, top:M.marbleDark, base:M.brass }); chairsAround(B, tx, sz-1.05, .78, 2, { seat:X.velvetWine }, 0); pool(g, tx,sz-1.05, 1.9,1.9, '#ffc68a', .3); kPendant(g, B, tx, 2.05, sz-1.05, h, 'cone', .22); }
+      for (let k=0;k<4;k++){ const tx = -6.4+k*2.2; kTable(B, tx, sz-1.05, { r:.38, top:M.marbleDark, base:M.brass }); chairsAround(B, tx, sz-1.05, .78, 1, { seat:X.velvetWine }, PI); pool(g, tx,sz-1.05, 1.9,1.9, '#ffc68a', .3); kPendant(g, B, tx, 2.05, sz-1.05, h, 'cone', .22); }
       kArt(g, I, 0, -6.4, 1.8, z1-.02, PI, 1.1, .75); kArt(g, I, 1, -3.4, 1.8, z1-.02, PI, 1.1, .75);
       /* ── 중앙: 소파 라운지와 낮은 테이블, 러그 ── */
       const rugM = X.carpetGrey;

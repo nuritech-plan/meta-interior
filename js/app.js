@@ -55,9 +55,9 @@ function step(dt){
   const lift = tall ? .03 + .045*inHall : innerHeight > 520 ? .065*inHall : 0;              // 설명 상자 위로 전시물을 올린다
   camera.setViewOffset(innerWidth, innerHeight, shift, innerHeight*lift, innerWidth, innerHeight);
 
-  applyLights(P.s);
-  zones.forEach((g,i) => g.forEach(o => o.visible = Math.abs(i - P.zf) < 1.75));
-  teasers.forEach(([i,o]) => o.visible = !(Math.abs(i - P.zf) < 1.75));
+  applyLights(P.light);
+  zones.forEach((g,i) => g.forEach(o => o.visible = P.vis.includes(i)));
+  teasers.forEach(([i,o]) => o.visible = !P.vis.includes(i));
   android.update(dt, clockT, clamp((Input.mouse.x + .35)*.8,-1,1)*par, Input.mouse.y*par);
   tickers.forEach(t => { if (Math.abs(t.zone - P.zf) < 1.35) t.fn(dt); });
 

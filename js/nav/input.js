@@ -8,6 +8,8 @@ const Input = {
 function bindInput(){
   const track = $('#track');
   document.querySelectorAll('#menu button, #topbar button').forEach(b => b.addEventListener('click', () => jumpTo(+b.dataset.go)));
+  $('#around').addEventListener('click', () => { if (Tour.scan && !Tour.scan.ret) Tour.stopScan(); else Tour.startScan(); });
+  $('#leave').addEventListener('click', () => Tour.go(HALL_FIRST[STOPS[Tour.at].hall]));
   $('#meet').addEventListener('click', () => { STATE.intro = Math.max(STATE.intro, 99); Meet.set(!Meet.on); });
   const sound = $('#sound'), showSound = () => { const t = Voice.on ? '음성 안내 끄기' : '음성 안내 켜기'; sound.classList.toggle('off', !Voice.on); sound.setAttribute('aria-label', t); sound.title = t; };
   Voice.load(); showSound();

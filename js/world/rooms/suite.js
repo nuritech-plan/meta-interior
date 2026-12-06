@@ -8,9 +8,9 @@
     en:'HOTEL SUITE', name:'5성급 스위트룸 쇼룸',
     stops:[
       { name:'스위트 거실', cam:[2.5, dz, 90] },
-      { name:'침실',        cam:[-8.8, BED_Z, 90], link:[[2.5,dz,90],[-.5,-62.4,62],[-4.0,-60.4,80],[-7.0,BED_Z,90],[-8.8,BED_Z,90]] },
-      { name:'욕실',        cam:[-9.2,-67.6, 0],  link:[[-8.8,BED_Z,90],[-8.9,-61.6,35],[-8.6,-63.6,10],[-8.5,-65.4,0],[-9.2,-67.6,0]] },
-      { name:'샤워 · 세면', cam:[-8.4,-72.0, 88], link:[[-9.2,-67.6,0],[-8.9,-69.6,40],[-8.4,-72.0,88]] }
+      { name:'침실', room:true, cam:[-8.8, BED_Z, 90], link:[[2.5,dz,90],[-.5,-62.4,62],[-4.0,-60.4,80],[-7.0,BED_Z,90],[-8.8,BED_Z,90]] },
+      { name:'욕실', room:true, cam:[-9.2,-67.6, 0],  link:[[-8.8,BED_Z,90],[-8.9,-61.6,35],[-8.6,-63.6,10],[-8.5,-65.4,0],[-9.2,-67.6,0]] },
+      { name:'샤워 · 세면', room:true, cam:[-8.4,-72.0, 88], link:[[-9.2,-67.6,0],[-8.9,-69.6,40],[-8.4,-72.0,88]] }
     ],
     exit:[[-8.3,-69.5,40],[-8.3,-67.2,-10],[-8.4,-65.5,-45],[-8.8,-62.8,-70],[-8.0,-60.4,-85],[-6.0,-60.0,-90],[-3.0,-61.0,-90],[0.5,-63.4,-90],[3.1,dz,-90]],
     enter:[[3.9,dz,90],[2.5,dz,90]],
@@ -23,10 +23,10 @@
       partition(B, X.travertine, [WX,z0],[WX,z1], { t:.2, h, open:[{ c:BED_Z, w:2.4, h:2.7 }], frame:M.brass });
       partition(B, X.travertine, [x0,BZ],[WX,BZ], { t:.2, h, open:[{ c:-8.5, w:1.7, h:2.6 }], frame:M.brass });
       /* 방 입구 이동 버튼 */
-      doorButton(g, I, WX+.115, 1.5, BED_Z+2.0, PI/2, '침실 들어가기', HALL_FIRST[I]+1, '→');
-      doorButton(g, I, WX-.115, 1.5, BED_Z-1.9, -PI/2, '거실로', HALL_FIRST[I], '←');
-      doorButton(g, I, -10.4, 1.5, BZ+.115, 0, '욕실 들어가기', HALL_FIRST[I]+2, '→');
-      doorButton(g, I, -10.4, 1.5, BZ-.115, PI, '침실로', HALL_FIRST[I]+1, '←');
+      doorButton(g, I, WX+.115, 1.5, BED_Z+2.0, PI/2, '침실 들어가기', HALL_FIRST[I]+1, [WX, BED_Z]);
+      doorButton(g, I, WX-.115, 1.5, BED_Z-1.9, -PI/2, '거실로', HALL_FIRST[I], [WX, BED_Z]);
+      doorButton(g, I, -10.4, 1.5, BZ+.115, 0, '욕실 들어가기', HALL_FIRST[I]+2, [-8.5, BZ]);
+      doorButton(g, I, -10.4, 1.5, BZ-.115, PI, '침실로', HALL_FIRST[I]+1, [-8.5, BZ]);
       partition(B, X.plasterTaupe, [WX,DZ],[x1,DZ], { t:.2, h, open:[{ c:-2.0, w:1.9, h:2.6 }], frame:M.brass });
       /* ── 거실 (x WX~x1, z DZ~z1) ── */
       for (const x of [-4.6,-1.4,1.8]) for (const z of [-68,-64.4,-60.8,-57.2]) downlight(g, B, x, z, h, '#ffe8c8', .26, .65);
@@ -50,10 +50,10 @@
       B.add(texBox(10.0,.012,11.2,1.6), X.carpet, -12.2,.007,-59.7);
       B.add(texBox(.12,2.6,4.6,1), X.velvetSand, x0+.08,1.5,BED_Z); for (let k=-3;k<=3;k++) B.box(.02,2.6,.015, M.brass, x0+.16,1.5,BED_Z+k*.62);
       const Lb = frameOf(B, -14.4, BED_Z, PI/2);                                         // 침대 (머리는 서쪽)
-      Lb(slb(2.0,.34,2.3,.06,.03), X.linen, 0,.3,0, -PI/2); Lb(slb(1.96,.2,2.22,.1,.04), X.linen, 0,.55,.0, -PI/2); Lb(slb(2.1,.1,2.0,.05,.03), X.velvetNavy, 0,.67,.55, -PI/2);
+      Lb(slb(2.0,2.3,.34,.06,.03), X.linen, 0,.3,0, -PI/2); Lb(slb(1.96,2.22,.2,.1,.04), X.linen, 0,.55,.0, -PI/2); Lb(slb(2.1,2.0,.1,.05,.03), X.velvetNavy, 0,.67,.55, -PI/2);
       Lb(slb(2.2,1.05,.14,.06,.03), X.velvetSand, 0,.78,-1.2);
       for (const sx of [-.5,.5]) { Lb(slb(.8,.5,.14,.07,.03), X.linen, sx,.8,-.9, -.3); Lb(slb(.7,.4,.12,.06,.03), X.velvetWine, sx*.8,.9,-.7, -.35); }
-      Lb(slb(1.8,.2,.5,.06,.03), X.leatherCream, 0,.38,1.45, -PI/2);
+      Lb(slb(1.8,.5,.2,.06,.03), X.leatherCream, 0,.38,1.45, -PI/2);
       for (const s of [-1,1]){ const bz = BED_Z + s*1.55; put(B, bxg(.5,.5,.45), M.walnut, x0+.5,.25,bz); kTableLamp(g, B, x0+.5, .5, bz); }
       pool(g, -14.4,BED_Z, 5.4,4.4, '#ffd2a0', .3);
       kWindow(g, -10.8, 1.9, z1-.05, 4.6, 2.9, PI, 'night'); kCurtain(B, -13.6, z1-.2, PI, 1.4, 0, 3.4, X.linen); kCurtain(B, -8.0, z1-.2, PI, 1.4, 0, 3.4, X.linen);

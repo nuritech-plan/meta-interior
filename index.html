@@ -37,7 +37,7 @@
   <button class="tab" type="button" data-go="3">레스토랑</button>
   <button class="tab" type="button" data-go="4">호텔 스위트</button>
 </nav>
-<div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>알림</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
+<div id="tools"><button id="around" type="button" aria-pressed="false" hidden>둘러보기</button><button id="meet" type="button" aria-pressed="false" hidden>알림</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
 
 <nav id="menu" aria-label="쇼룸 바로가기">
   <button type="button" data-go="1"><svg viewBox="0 0 32 32"><path d="M6 12h17v8a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6zM23 14h2a3 3 0 0 1 0 6h-2M11 5c0 2 2 2 2 4M16 5c0 2 2 2 2 4"/></svg><strong>카페</strong><span>COFFEE LOUNGE</span></button>
@@ -47,6 +47,7 @@
 </nav>
 
 <aside id="card" aria-live="polite"></aside>
+<button id="leave" type="button" hidden>방에서 나가기</button>
 <div id="hint">스크롤하면 쇼룸으로 이동합니다</div>
 <div id="bubble" role="status"></div>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><canvas id="mc" width="960" height="600"></canvas><div class="txt"><h3 id="mt"></h3><p id="md"></p><button id="mx" type="button">닫기</button></div></div></div>

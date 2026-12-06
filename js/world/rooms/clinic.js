@@ -8,10 +8,12 @@
     en:'PRIVATE DERMATOLOGY', name:'VIP 피부과 쇼룸',
     stops:[
       { name:'VIP 리셉션', cam:[2.5, dz, 90] },
-      { name:'상담실',     cam:[-6.4,-20.7, 90], link:[[2.5,dz,90],[0.4,-26.4,62],[-2.2,-23.0,35],[-3.7,-21.4,62],[-5.0,-20.7,90],[-6.4,-20.7,90]] },
-      { name:'시술실',     cam:[-6.4,-26.6, 90], link:[[-6.4,-20.7,90],[-5.2,-21.3,40],[-4.0,-22.2,-10],[-3.6,-24.0,-10],[-4.2,-25.8,40],[-5.4,-26.6,80],[-6.4,-26.6,90]] },
-      { name:'VIP 회복실', cam:[-6.4,-32.1, 90], link:[[-6.4,-26.6,90],[-5.2,-27.3,40],[-4.0,-28.4,-10],[-3.8,-30.4,-10],[-4.4,-31.6,40],[-5.4,-32.1,80],[-6.4,-32.1,90]] }
+      { name:'상담실', room:true, cam:[-6.4,-20.7, 90], link:[[2.5,dz,90],[0.4,-26.4,62],[-2.2,-23.0,35],[-3.7,-21.4,62],[-5.0,-20.7,90],[-6.4,-20.7,90]] },
+      { name:'시술실', room:true, cam:[-6.4,-26.6, 90], link:[[-6.4,-20.7,90],[-5.2,-21.3,40],[-4.0,-22.2,-10],[-3.6,-24.0,-10],[-4.2,-25.8,40],[-5.4,-26.6,80],[-6.4,-26.6,90]] },
+      { name:'VIP 회복실', room:true, cam:[-6.4,-32.1, 90], link:[[-6.4,-26.6,90],[-5.2,-27.3,40],[-4.0,-28.4,-10],[-3.8,-30.4,-10],[-4.4,-31.6,40],[-5.4,-32.1,80],[-6.4,-32.1,90]] }
     ],
+    star:true,                                            // 방들이 라운지(리셉션)를 사이에 두고 따로 떨어져 있다: 방 사이는 라운지를 거쳐 간다
+    from0:[null,null,[[2.5,dz,90],[0.6,-26.8,84],[-1.6,-26.6,90],[-3.8,-26.6,90],[-5.0,-26.6,90],[-6.4,-26.6,90]],[[2.5,dz,90],[0.6,-30.4,80],[-1.4,-32.2,90],[-3.8,-32.1,90],[-5.0,-32.1,90],[-6.4,-32.1,90]]],
     exit:[[-4.4,-31.6,40],[-3.4,-33.4,10],[-1.0,-33.0,-50],[3.1,dz,-90]],
     enter:[[3.9,dz,90],[2.5,dz,90]],
     facade:{ mat:() => X.travertine, trim:() => X.steel, tag:'DERMATOLOGY', tagKr:'VIP 피부과' },
@@ -24,8 +26,8 @@
       for (const r of rooms) { B.box(1.7,.02,.3, M.cool, PX, 2.56, r.c); label(g, 1.4,.22, (c2,W,H)=>text(c2,r.n,W/2,H/2,H*.55,'#6a5a40',{sp:H*.15}), PX+.11, 2.78, r.c, PI/2); }
       /* 방 입구 이동 버튼: 라운지 쪽 벽에는 '들어가기', 방 안쪽 벽에는 '리셉션으로' */
       rooms.slice(0,3).forEach((r,k) => { const st = HALL_FIRST[I]+1+k, bz = r.c + [-1.5,1.65,-1.5][k];
-        doorButton(g, I, PX+.115, 1.5, bz, PI/2, r.n+' 들어가기', st, '→');
-        doorButton(g, I, PX-.115, 1.5, bz, -PI/2, '리셉션으로', HALL_FIRST[I], '←'); });
+        doorButton(g, I, PX+.115, 1.5, bz, PI/2, r.n+' 들어가기', st, [PX, r.c]);
+        doorButton(g, I, PX-.115, 1.5, bz, -PI/2, '리셉션으로', HALL_FIRST[I], [PX, r.c]); });
       for (let i=0;i<rooms.length-1;i++) partition(B, X.travertine, [x0,rooms[i].a],[PX,rooms[i].a], { t:.16, h });
       /* 천장 다운라이트 */
       for (let x=-2.2; x<x1; x+=2.6) for (let z=z0+2; z<z1; z+=3.2) downlight(g, B, x, z, h, '#fff0d8', .26, .65);
@@ -56,7 +58,7 @@
       /* ── 시술실 ── */
       { const r = rooms[1], cz = r.c; B.add(texBox(10.0,.01,6.2,2.4), X.tileWhite, -10.2,.006,cz);
         const L = frameOf(B, -11.0, cz, PI/2);
-        L(slb(.8,.22,2.0,.1,.04), X.leatherCream, 0,.62,0, -PI/2); L(slb(.7,.12,.7,.05,.03), X.leatherCream, 0,.72,-.9, -PI/2, 0, 0); L(cyl(.12,.16,.5,20), M.chrome, 0,.25,0); L(cyl(.3,.3,.04,24), M.chrome, 0,.02,0);
+        L(slb(.8,2.0,.22,.1,.04), X.leatherCream, 0,.62,0, -PI/2); L(slb(.7,.7,.12,.05,.03), X.leatherCream, 0,.72,-.9, -PI/2, 0, 0); L(cyl(.12,.16,.5,20), M.chrome, 0,.25,0); L(cyl(.3,.3,.04,24), M.chrome, 0,.02,0);
         pool(g, -11.0,cz, 3,3.5, '#ffffff', .4);
         const lamp = new THREE.Group(); lamp.position.set(-11.0,2.4,cz); g.add(lamp); mesh(lamp, cyl(.4,.4,.06,32), M.chrome); mesh(lamp, cyl(.34,.34,.01,32), M.white, 0,-.04,0); halo(g, -11.0,2.3,cz, 1.3, '#ffffff', .22);
         B.add(texBox(3.2,.9,.55,1), X.lacquerWhite, -13.0,.45,r.b-.35); B.add(texBox(3.3,.04,.6,1), M.marbleWhite, -13.0,.92,r.b-.35);
@@ -66,7 +68,7 @@
         kPlant(g, -14.4, r.a+.5, .9, 'palm'); pool(g,-10.2,cz,6,5,'#ffffff',.2); }
       /* ── VIP 회복실 ── */
       { const r = rooms[2], cz = r.c; B.add(texBox(10.0,.012,4.0,1.6), X.carpetGrey, -10.2,.007,cz);
-        for (const zz of [cz-1.2, cz+1.2]){ const L = frameOf(B, -12.0, zz, PI/2); L(slb(.9,.3,2.1,.1,.04), X.leatherCream, 0,.35,0, -PI/2); L(slb(.85,.22,.9,.1,.04), X.leatherCream, -.0,.62,-.7, -.5);
+        for (const zz of [cz-1.2, cz+1.2]){ const L = frameOf(B, -12.0, zz, PI/2); L(slb(.9,2.1,.3,.1,.04), X.leatherCream, 0,.35,0, -PI/2); L(slb(.85,.9,.22,.1,.04), X.leatherCream, -.0,.62,-.7, -.5);
           kTableRect(B,-10.8,zz, .5,.5, 0, { top:M.marbleWhite, leg:M.brass, h:.5 }); }
         kCurtain(B, -9.6, cz, PI/2, 3.4, .0, 2.6, X.linen);
         kSofa(B, -7.2,cz, -PI/2, 2.4, .9, X.velvetSand); kTable(B,-8.6,cz, { r:.4, h:.38, top:M.marbleWhite, base:M.brass });
