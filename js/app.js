@@ -125,7 +125,7 @@ async function boot(){
     await progress(100);
     requestAnimationFrame(t => { prevT = t; STATE.started = true; frame(t); $('#loader').classList.add('done'); setTimeout(()=>$('#loader').remove(), 900); });
     /* 시험·점검용 */
-    window.NURI = { go:i=>jumpTo(i), step, pose, push:a=>Tour.scroll(a), setMeet:v=>Meet.set(v), greet:()=>Reception.greet(), scene:()=>scene,
+    window.NURI = { go:i=>jumpTo(i), step, poseAt, push:a=>Tour.scroll(a), setMeet:v=>Meet.set(v), greet:()=>Reception.greet(), scene:()=>scene,
       setIntro:v=>STATE.intro=v, jump:i=>{ Tour.trip = null; Tour.at = Tour.pos = i; Tour.charge = 0; Look.reset(); }, look:(y,p=0)=>{ Look.yaw = y; Look.pitch = p; },
       state:()=>({ at:Tour.at, pos:+Tour.pos.toFixed(3), moving:!!Tour.trip, charge:+Tour.charge.toFixed(2), yaw:+Look.yaw.toFixed(2), pitch:+Look.pitch.toFixed(2) }) };
   } catch (err){ console.error(err); fail('이 기기에서는 3D 화면을 열 수 없습니다. 최신 브라우저에서 다시 접속해 주세요.'); }
