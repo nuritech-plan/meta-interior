@@ -1,7 +1,7 @@
 'use strict';
 /* 동선: 정차 지점(STOPS) 사이의 길을 이어 붙인 것. 위치 값 s 는 정차 지점 번호(0 로비, 이동 중에는 소수).
    길 위의 한 점은 [x, z, 바라보는 방향(도)] 이고, 방향 0 은 안쪽(-z), 90 은 서쪽(-x), -90 은 동쪽이다. */
-const lobbyZ = () => innerWidth < innerHeight ? 4.2 : 3.2;
+const lobbyZ = () => innerWidth < innerHeight ? 8.2 : 7.0;
 const CX = WORLD.corr.cx;
 const STOPS = [{ hall:0, name:'로비', cam:[0,3.2,0] }];
 const HALL_FIRST = [0];                                   // 구역(0~4)마다 첫 정차 지점 번호

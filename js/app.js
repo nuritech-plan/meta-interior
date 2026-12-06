@@ -30,15 +30,15 @@ function frame(now){
 }
 function step(dt){
   const P = NAV.active.update(dt, Input.held); STATE.zone = P.zf;
-  const cam = { x:P.x, y:1.55, z:P.z, yaw:P.yaw, pitch:.018 };
+  const cam = { x:P.x, y:1.55, z:P.z, yaw:P.yaw, pitch:.018 + .085*(1-clamp(P.zf,0,1)) };
 
   /* 입장: 유리문이 열리고 걸어 들어온다 */
   if (STATE.started) STATE.intro += dt*(STATE.hurry && STATE.intro < 4.9 ? 3 : 1);
   const intro = STATE.intro;
   if (intro < 5){
-    doors.forEach(d => d.g.position.x = d.s*(.85 + 1.64*smoother((intro-.7)/1.5)));
-    if (P.zf < 1){ const k = smoother((intro-1.25)/3.5), w = 1 - clamp(P.zf*3,0,1); cam.z += (13.5-lobbyZ())*(1-k)*w; cam.y += Math.sin(k*PI*10)*.014*Math.sin(k*PI)*w; }
-  } else doors.forEach(d => d.g.position.x = d.s*2.49);
+    doors.forEach(d => d.g.position.x = d.s*(DOOR.w/2 + DOOR.w*.98*smoother((intro-.7)/1.5)));
+    if (P.zf < 1){ const k = smoother((intro-1.25)/4.2), w = 1 - clamp(P.zf*3,0,1); cam.z += (WORLD.lobby.z1+8-lobbyZ())*(1-k)*w; cam.y += Math.sin(k*PI*10)*.014*Math.sin(k*PI)*w; }
+  } else doors.forEach(d => d.g.position.x = d.s*DOOR.w*1.48);
   if (!greeted && intro > 4.35 && P.zf < .2){ greeted = true; Reception.greet(); }
   if (P.zf > .8) away = true; else if (away && !NAV.active.trip && P.zf < .08){ away = false; Reception.greet(); }
 
@@ -109,7 +109,7 @@ async function boot(){
     const shell = group(); buildShell(shell); buildCorridor(shell, teasers);
     const lobby = group(); buildArtWall(lobby); buildCanopy(lobby); buildDesk(lobby); buildLounge(lobby); buildEntrance(lobby);
     await progress(55,'접수원이 출근하고 있습니다');
-    android = buildAndroid(); android.root.scale.setScalar(1.05); android.root.position.set(-.95,0,-2.36); android.root.rotation.y = .17; lobby.add(android.root);
+    android = buildAndroid(); android.root.scale.setScalar(1.25); android.root.position.set(-.95,0,-2.36); android.root.rotation.y = .17; lobby.add(android.root);
     androidShadow = contactShadow(lobby,-.95,-2.36,.9,.7,.5);
     await progress(62,'쇼룸을 꾸미고 있습니다');
     Banners.build(lobby);

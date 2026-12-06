@@ -15,7 +15,7 @@ function prism(outline, y0, y1, uScale=1){
   cap.setAttribute('position', new THREE.Float32BufferAttribute(cp,3)); cap.setAttribute('uv', new THREE.Float32BufferAttribute(cu,2)); cap.setIndex(ci); cap.computeVertexNormals();
   return [sides, cap];
 }
-const DESK = { L:1.85, h:.31, zs:x => -1.62 - .22*Math.pow(x/1.85,2) };
+const DESK = { L:3.3, h:.38, zs:x => -1.62 - .3*Math.pow(x/3.3,2) };
 function deskOutline(h){
   const { L, zs } = DESK, o = [];
   for (let i=0;i<=40;i++){ const x = lerp(-L,L,i/40); o.push([x, zs(x)+h]); }
@@ -27,35 +27,35 @@ function deskOutline(h){
 function buildDesk(g){
   const B = new Batch(), h = DESK.h;
   const layer = (off,y0,y1,mat,us=1) => prism(deskOutline(h+off), y0, y1, us).forEach(q => B.add(q, mat));
-  layer(-.075, 0, .07, M.blackMetal);                 // 어두운 받침
-  layer(-.058, .07, .088, M.warm);                    // 받침 위로 새어 나오는 빛 줄
-  layer(-.02, .088, .775, M.marbleWhite);             // 몸통
-  layer(-.012, .775, .79, M.warm);                    // 상판 아래 은은한 선 조명
-  layer(.03, .79, .85, M.marbleWhite);                // 두꺼운 상판
-  layer(.026, .85, .858, M.marbleWhite);
+  layer(-.085, 0, .08, M.blackMetal);                 // 어두운 받침
+  layer(-.066, .08, .1, M.warm);                      // 받침 위로 새어 나오는 빛 줄
+  layer(-.02, .1, .96, M.marbleWhite);                // 몸통
+  layer(-.012, .96, .98, M.warm);                     // 상판 아래 은은한 선 조명
+  layer(.035, .98, 1.06, M.marbleWhite);              // 두꺼운 상판
+  layer(.03, 1.06, 1.07, M.marbleWhite);
   /* 앞면에 세로로 새겨진 얇은 홈 (대리석 면을 나누는 그림자 선) */
-  const groove = new THREE.BoxGeometry(.012,.62,.012);
-  for (let x=-DESK.L+.25; x<=DESK.L-.2; x+=.46) B.add(groove, M.blackMetal, x, .44, DESK.zs(x)+h-.018);
+  const groove = new THREE.BoxGeometry(.014,.74,.014);
+  for (let x=-DESK.L+.3; x<=DESK.L-.2; x+=.62) B.add(groove, M.blackMetal, x, .54, DESK.zs(x)+h-.018);
   B.flush(g, { cast:true, receive:true });
 
   /* 앞면 로고판 */
-  const lx = .82, slope = -.44*lx/(DESK.L*DESK.L);
-  const lg = new THREE.Group(); lg.position.set(lx, .43, DESK.zs(lx)+h-.012); lg.rotation.y = -Math.atan(slope); g.add(lg);
-  const w = wordmark(lg, .09, M.brass, .008); w.position.x = -w.userData.width/2;
-  label(lg, .9,.07, (x,W,H)=>text(x,'RECEPTION',W/2,H/2,H*.56,'#8d6f43',{f:F_EN,w:500,sp:H*.45}), 0,-.085,.012);
+  const lx = 1.4, slope = -.44*lx/(DESK.L*DESK.L);
+  const lg = new THREE.Group(); lg.position.set(lx, .55, DESK.zs(lx)+h-.012); lg.rotation.y = -Math.atan(slope); g.add(lg);
+  const w = wordmark(lg, .16, M.brass, .01); w.position.x = -w.userData.width/2;
+  label(lg, 1.5,.1, (x,W,H)=>text(x,'RECEPTION',W/2,H/2,H*.56,'#8d6f43',{f:F_EN,w:500,sp:H*.45}), 0,-.14,.012);
 
   /* 소품: 백자 화병과 흰 꽃가지, 안내 책자 */
-  const vx = 1.5, vz = DESK.zs(vx)-.03;
-  mesh(g, loft([[.861,.001],[.862,.055],[.9,.1],[.97,.108],[1.03,.075],[1.07,.034],[1.1,.03],[1.12,.042],[1.121,.001]].map(r=>[r[0],r[1]]), 48), phy({ color:'#e8e1d6', roughness:.28, clearcoat:.8 }), vx,0,vz).castShadow = true;
+  const vx = 2.6, vz = DESK.zs(vx)-.03;
+  mesh(g, loft([[1.071,.001],[1.072,.055],[1.11,.1],[1.18,.108],[1.24,.075],[1.28,.034],[1.31,.03],[1.33,.042],[1.331,.001]].map(r=>[r[0],r[1]]), 48), phy({ color:'#e8e1d6', roughness:.28, clearcoat:.8 }), vx,0,vz).castShadow = true;
   const bark = std({ color:'#5a4230', roughness:.9 }), petal = std({ color:'#fff4ee', roughness:.6, emissive:new THREE.Color('#fff0ea'), emissiveIntensity:.12 });
   const P = new Batch(), bud = new THREE.SphereGeometry(.017,10,8);
   [[-.2,.5,.03],[.14,.58,-.05],[.27,.34,.05],[-.05,.43,.08]].forEach(([dx,dy,dz])=>{
-    const c = new THREE.CatmullRomCurve3([V3(vx,1.09,vz), V3(vx+dx*.25,1.09+dy*.5,vz+dz*.2), V3(vx+dx*.7,1.09+dy*.75,vz+dz), V3(vx+dx,1.09+dy,vz+dz)]);
+    const c = new THREE.CatmullRomCurve3([V3(vx,1.3,vz), V3(vx+dx*.25,1.3+dy*.5,vz+dz*.2), V3(vx+dx*.7,1.3+dy*.75,vz+dz), V3(vx+dx,1.3+dy,vz+dz)]);
     P.add(new THREE.TubeGeometry(c, 24, .0042, 6, false), bark);
     for (let i=0;i<11;i++){ const p = c.getPoint(rnd(.35,1)); P.add(bud, petal, p.x+rnd(-.028,.028), p.y+rnd(-.028,.028), p.z+rnd(-.028,.028)); }
   });
-  for (let i=0;i<3;i++) P.box(.22,.008,.16, i===2?M.bronze:M.plaster, .35, .866+i*.009, DESK.zs(.35)+.05, .06*i-.1);
+  for (let i=0;i<3;i++) P.box(.22,.008,.16, i===2?M.bronze:M.plaster, .35, 1.076+i*.009, DESK.zs(.35)+.05, .06*i-.1);
   P.flush(g, { cast:true });
-  contactShadow(g, 0, -1.74, 5.4, 1.35, .5);
-  decal(g, 5.4,.8, additive('#ffcf8a',.4), 0,.009,-1.36);        // 카운터 아래에서 바닥으로 번지는 빛
+  contactShadow(g, 0, -1.8, 8.8, 1.9, .5);
+  decal(g, 8.8,1.1, additive('#ffcf8a',.4), 0,.009,-1.2);        // 카운터 아래에서 바닥으로 번지는 빛
 }

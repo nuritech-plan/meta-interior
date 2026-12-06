@@ -16,9 +16,9 @@ const Meet = {
     const k = this.k < .001 ? 0 : this.k;
     if (k){
       const a = android.root.position, tall = innerWidth < innerHeight;
-      const cx = a.x + (tall ? 0 : .2), cz = a.z + (tall ? 2.3 : 1.95), cy = 1.62;
+      const cx = a.x + (tall ? 0 : .2), cz = a.z + (tall ? 2.8 : 2.35), cy = 1.72;
       cam.x = lerp(cam.x,cx,k); cam.z = lerp(cam.z,cz,k); cam.y = lerp(cam.y,cy,k);
-      cam.yaw = lerp(cam.yaw, Math.atan2(cx-a.x, cz-a.z), k); cam.pitch = lerp(cam.pitch, Math.atan2(1.34-cy, Math.hypot(cx-a.x, cz-a.z)), k);
+      cam.yaw = lerp(cam.yaw, Math.atan2(cx-a.x, cz-a.z), k); cam.pitch = lerp(cam.pitch, Math.atan2(1.6-cy, Math.hypot(cx-a.x, cz-a.z)), k);
     }
     return k;
   }

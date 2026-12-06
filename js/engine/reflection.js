@@ -31,7 +31,7 @@ function setupReflection(){
     const p = new THREE.Mesh(new THREE.PlaneGeometry(x1-x0, z1-z0), m); p.rotation.x = -PI/2; p.position.set((x0+x1)/2,.0025,(z0+z1)/2); p.renderOrder = 1; parent.add(p); FloorFx.list.push(p); return p;
   };
   const L = WORLD.lobby, C = WORLD.corr;
-  add(scene, L.x0,L.x1, L.z0,17, 1.0);
+  add(scene, L.x0,L.x1, L.z0,L.z1+8, 1.0);
   add(scene, C.x0,C.x1, C.z1,C.z0, .55);
   const mood = [0,.42,.7,.62,.5];
   for (let i=1;i<=4;i++){ const R = WORLD.rooms[i]; add(zones[i][0], R.x0,R.x1, R.z0,R.z1, mood[i]); }

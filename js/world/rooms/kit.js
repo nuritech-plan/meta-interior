@@ -30,6 +30,21 @@ const pool = (g, x,z, w,d, color='#ffcf95', op=.3, y=.009) => decal(g, w,d, addM
 const wash = (g, x,y,z, w,h, ry, color='#ffcf95', op=.25) => decal(g, w,h, addMat(color,op,washTex), x,y,z, 0, ry);
 const halo = (g, x,y,z, r, color='#ffdca8', op=.3, ry=0) => { const m = plane(g, r*2, r*2, addMat(color,op), x,y,z, 0, ry, 0); m.renderOrder = 2; return m; };
 
+/* 방 입구 이동 버튼: 벽에 붙는 황동 원형 버튼 + 이름표. 누르면 stop(정차 지점 번호)으로 걸어간다.
+   ry: 버튼이 바라보는 방향(벽의 법선), zone: 방 번호 */
+function doorButton(g, zone, x,y,z, ry, name, stop, arrow='→'){
+  const b = new THREE.Group(); b.position.set(x,y,z); b.rotation.y = ry; g.add(b);
+  mesh(b, new THREE.CircleGeometry(.27,44), M.blackMetal, 0,0,.012);
+  const ring = mesh(b, new THREE.TorusGeometry(.27,.02,8,56), M.brass, 0,0,.016);
+  label(b, .5,.5, (c,W,H)=>text(c,arrow,W/2,H*.5,H*.62,'#ffe3b0',{f:F_EN,w:300}), 0,0,.02, 0, 256);
+  mesh(b, slb(1.42,.3,.03,.05,.01), M.blackMetal, 0,-.44,.012);
+  label(b, 1.34,.26, (c,W,H)=>text(c,name,W/2,H/2,H*.52,'#f1e2c0',{sp:H*.08}), 0,-.44,.03, 0, 512);
+  const glow = plane(b, 1.5,1.5, additive('#ffd6a0',.34), 0,-.1,.006); glow.renderOrder = 2;
+  const hit = plane(b, 1.5,1.3, basic({}), 0,-.2,.04); hit.visible = false;
+  hit.userData.act = 'go'; hit.userData.stop = stop; hit.userData.zone = zone; clickables.push(hit);
+  let t = rnd(3); tickers.push({ zone, fn:dt => { t += dt; glow.material.opacity = .26 + .14*Math.sin(t*2.6); } });
+  return b;
+}
 /* 바닥·천장 면 (질감은 미터/tile 로 깐다) */
 function floorPlane(parent, x0,x1, z0,z1, y, mat, up=true, tile=3){
   const w = x1-x0, d = z1-z0, geo = new THREE.PlaneGeometry(w,d), uv = geo.attributes.uv.array;

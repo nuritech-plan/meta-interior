@@ -13,5 +13,6 @@ function activate(obj){
   if (obj.userData.act === 'greet') Meet.set(true);
   else if (obj.userData.act === 'banner') BannerUI.open(obj.userData.banner);
   else if (obj.userData.act === 'slide') BannerUI.open(Banners.current());
+  else if (obj.userData.act === 'go') Tour.go(obj.userData.stop);
   else if (obj.userData.view) Modal.open(obj.userData.view);
 }

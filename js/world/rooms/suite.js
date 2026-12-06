@@ -22,6 +22,11 @@
       /* 칸막이 */
       partition(B, X.travertine, [WX,z0],[WX,z1], { t:.2, h, open:[{ c:BED_Z, w:2.4, h:2.7 }], frame:M.brass });
       partition(B, X.travertine, [x0,BZ],[WX,BZ], { t:.2, h, open:[{ c:-8.5, w:1.7, h:2.6 }], frame:M.brass });
+      /* 방 입구 이동 버튼 */
+      doorButton(g, I, WX+.115, 1.5, BED_Z+2.0, PI/2, '침실 들어가기', HALL_FIRST[I]+1, '→');
+      doorButton(g, I, WX-.115, 1.5, BED_Z-1.9, -PI/2, '거실로', HALL_FIRST[I], '←');
+      doorButton(g, I, -10.4, 1.5, BZ+.115, 0, '욕실 들어가기', HALL_FIRST[I]+2, '→');
+      doorButton(g, I, -10.4, 1.5, BZ-.115, PI, '침실로', HALL_FIRST[I]+1, '←');
       partition(B, X.plasterTaupe, [WX,DZ],[x1,DZ], { t:.2, h, open:[{ c:-2.0, w:1.9, h:2.6 }], frame:M.brass });
       /* ── 거실 (x WX~x1, z DZ~z1) ── */
       for (const x of [-4.6,-1.4,1.8]) for (const z of [-68,-64.4,-60.8,-57.2]) downlight(g, B, x, z, h, '#ffe8c8', .26, .65);
