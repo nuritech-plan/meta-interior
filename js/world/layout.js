@@ -10,7 +10,7 @@ const WORLD = {
     { key:'cafe',       x0:-10.3, x1:3.7, z0:-17.4, z1:-5.2,  h:3.6, door:{ z:-11.3, w:1.9, h:2.75 } },
     { key:'clinic',     x0:-15.3, x1:3.7, z0:-38.0, z1:-18.2, h:3.4, door:{ z:-28.0, w:2.2, h:2.75 } },
     { key:'restaurant', x0:-12.3, x1:3.7, z0:-53.2, z1:-38.8, h:4.2, door:{ z:-46.0, w:2.0, h:2.9 } },
-    { key:'suite',      x0:-17.3, x1:3.7, z0:-76.0, z1:-54.0, h:3.8, door:{ z:-65.0, w:2.1, h:2.9 } } ]
+    { key:'suite',      x0:-17.3, x1:3.7, z0:-76.0, z1:-54.0, h:4.8, door:{ z:-65.0, w:2.4, h:3.1 } } ]
 };
 const DOOR = { w:2.4, h:5.4 };            // 로비 입구 유리문 한 짝의 폭과 높이
 const HALL_KEYS = ['lobby','cafe','clinic','restaurant','suite'];

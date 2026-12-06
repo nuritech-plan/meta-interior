@@ -53,6 +53,17 @@ function makeInteriorMaterials(){
   X.leatherBlack = phy({ map:tex(leatherCanvas('#1d1b1c'),2,2), roughness:.45, clearcoat:.3, clearcoatRoughness:.35 });
   X.leatherCream = phy({ map:tex(leatherCanvas('#d6c7b1'),2,2), roughness:.5, clearcoat:.25, clearcoatRoughness:.4 });
   X.carpet = soft(carpetCanvas('#cbc1b0','#b4a891'),1,1);                       // 메인 카펫: 면적 맞춰 uv 를 직접 준다
+  X.chevron = soft(wrapRepeat(chevronCanvas()),1,1);
+  X.chevronGrey = soft(wrapRepeat(chevronCanvas('#bdb6a8','#6f6a62','#d8d2c6')),1,1);
+  X.tweed = soft(tweedCanvas('#b6b0a5'),2,2);
+  X.tweedDark = soft(tweedCanvas('#6d675f'),2,2);
+  X.pillowGeo = soft(geoPillowCanvas(),1,1);
+  X.velvetMustard = soft(velvetCanvas('#c9a238'),2,2,{ roughness:.8, envMapIntensity:.35 });
+  X.leatherOrange = phy({ map:tex(leatherCanvas('#a65a2c'),2,2), roughness:.42, clearcoat:.35, clearcoatRoughness:.35 });
+  X.mosaic = phy({ map:wrapRepeat(tex(mosaicCanvas())), roughness:.12, clearcoat:.6, clearcoatRoughness:.06, envMapIntensity:.9 });
+  X.medallion = phy({ map:tex(medallionCanvas()), roughness:.12, clearcoat:.6, clearcoatRoughness:.06, envMapIntensity:.9 });
+  X.mural = phy({ map:tex(muralCanvas()), roughness:.32, metalness:.25, clearcoat:.2, envMapIntensity:.8 });
+  X.herringboneDark = std({ map:wrapRepeat(tex(parquetCanvas(1024,['#3a281c','#47301f','#2f2018','#503822'],8))), roughness:.34, metalness:.02, envMapIntensity:.65 });
   X.carpetGrey = soft(carpetCanvas('#7d7770','#5f5a54'),1,1);
   X.brick = std({ map:tex(brickCanvas(),.5,.5), roughness:.9, envMapIntensity:.2 });
   X.plasterWarm = std({ map:tex(plasterCanvas('#e3d6c3'),.4,.4), roughness:.92, envMapIntensity:.25 });
