@@ -63,6 +63,10 @@ function makeInteriorMaterials(){
   X.mosaic = phy({ map:wrapRepeat(tex(mosaicCanvas())), roughness:.12, clearcoat:.6, clearcoatRoughness:.06, envMapIntensity:.9 });
   X.medallion = phy({ map:tex(medallionCanvas()), roughness:.12, clearcoat:.6, clearcoatRoughness:.06, envMapIntensity:.9 });
   X.mural = phy({ map:tex(muralCanvas()), roughness:.32, metalness:.25, clearcoat:.2, envMapIntensity:.8 });
+  X.damask = std({ map:wrapRepeat(tex(damaskCanvas())), roughness:.78, metalness:.08, envMapIntensity:.4 });
+  X.damaskWine = std({ map:wrapRepeat(tex(damaskCanvas('#3a1d28','206,164,100'))), roughness:.78, metalness:.08, envMapIntensity:.4 });
+  X.marbleDarkGold = phy({ map:wrapRepeat(tex(marbleCanvas(1024,1024,'#2a2623','196,160,100',{n:9,width:7}))), roughness:.14, clearcoat:.65, clearcoatRoughness:.07, envMapIntensity:.8 });
+  X.crystal = new THREE.MeshPhysicalMaterial({ color:'#f4fbff', transparent:true, opacity:.72, roughness:.04, metalness:.1, clearcoat:1, clearcoatRoughness:.02, envMapIntensity:1.6 });
   X.herringboneDark = std({ map:wrapRepeat(tex(parquetCanvas(1024,['#3a281c','#47301f','#2f2018','#503822'],8))), roughness:.34, metalness:.02, envMapIntensity:.65 });
   X.carpetGrey = soft(carpetCanvas('#7d7770','#5f5a54'),1,1);
   X.brick = std({ map:tex(brickCanvas(),.5,.5), roughness:.9, envMapIntensity:.2 });

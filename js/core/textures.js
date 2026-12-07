@@ -251,3 +251,30 @@ function muralCanvas(){
     seed = 7; branch(w*.98,h*.95,-PI*.78,190,16,6); branch(w*.7,h*1.02,-PI*.62,150,12,6); branch(w*.28,-8,PI*.42,150,10,5); branch(w*.02,h*.4,-.25,120,9,5);
   });
 }
+/* 다마스크 벽지(타일): 어두운 바탕 위 금빛 대칭 무늬. 두 가로줄이 반 칸씩 엇갈린다 */
+function damaskCanvas(bg='#2b2125', fg='196,160,104'){
+  return canvas(512,512,(x,w,h)=>{
+    x.fillStyle = bg; x.fillRect(0,0,w,h);
+    for (let i=0;i<1800;i++){ x.fillStyle = `rgba(255,235,200,${rnd(.01,.035)})`; x.fillRect(rnd(w),rnd(h),rnd(1,3),rnd(1,3)); }
+    const motif = (cx,cy,s)=>{
+      x.save(); x.translate(cx,cy); x.scale(s,s);
+      for (const m of [1,-1]){
+        x.save(); x.scale(m,1);
+        x.strokeStyle = `rgba(${fg},.78)`; x.fillStyle = `rgba(${fg},.5)`; x.lineWidth = 3.2; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(0,-92); x.bezierCurveTo(46,-84,52,-40,22,-14); x.bezierCurveTo(54,6,40,52,0,84); x.stroke();
+        x.beginPath(); x.moveTo(0,-58); x.bezierCurveTo(26,-52,30,-26,12,-10); x.stroke();
+        x.beginPath(); x.ellipse(30,-52,10,17,.7,0,TAU); x.fill();
+        x.beginPath(); x.ellipse(30,50,9,15,-.7,0,TAU); x.fill();
+        x.beginPath(); x.arc(46,-4,5,0,TAU); x.fill();
+        x.restore();
+      }
+      x.fillStyle = `rgba(${fg},.9)`;
+      x.beginPath(); x.moveTo(0,-30); x.quadraticCurveTo(14,-8,0,18); x.quadraticCurveTo(-14,-8,0,-30); x.fill();
+      x.beginPath(); x.arc(0,-98,5,0,TAU); x.fill(); x.beginPath(); x.arc(0,92,5,0,TAU); x.fill();
+      x.restore();
+    };
+    for (const [cx,cy] of [[128,128],[384,384],[128,-128],[128,384],[384,-128],[384,128],[-128,128],[640,128],[-128,384],[640,384]]) motif(cx,cy,.9);
+    x.strokeStyle = `rgba(${fg},.16)`; x.lineWidth = 1.5;
+    for (const [a,b] of [[0,0],[256,256]]){ x.beginPath(); x.moveTo(a,b+256); x.lineTo(a+256,b); x.lineTo(a+512,b+256); x.lineTo(a+256,b+512); x.closePath(); x.stroke(); }
+  });
+}

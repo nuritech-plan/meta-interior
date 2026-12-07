@@ -37,7 +37,7 @@ const Tour = {
     this.scan = { ret:true, t:0, a:Look.yaw, b:S.y0, p0:S.p0, pa:Look.pitch };           // 처음 보던 곳으로 부드럽게 돌아간다
   },
   scanPose(dt){
-    const S = this.scan, A = 2.6, T = [5.5, 11, 5.5]; S.t += dt;                 // 2.6 rad ≈ 149°: 뒤쪽 가장자리
+    const S = this.scan, A = PI/2, T = [3.2, 6.4, 3.2]; S.t += dt;                 // 좌 90° → 우 90° → 원위치
     const ease = u => .5 - .5*Math.cos(PI*clamp(u,0,1));
     if (S.ret){ const u = ease(S.t/1.2); Look.yaw = lerp(S.a,S.b,u); Look.pitch = lerp(S.pa,S.p0,u); if (S.t >= 1.2) this.scan = null; return; }
     let t = S.t, ang;
