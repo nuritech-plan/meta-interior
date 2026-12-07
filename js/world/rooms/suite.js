@@ -10,8 +10,8 @@
     stops:[
       { name:'스위트 거실', cam:[2.5, dz, 90] },
       { name:'침실', room:true, cam:[-8.8, BED_Z, 90], link:[[2.5,dz,90],[1.6,-61.0,62],[-.4,-58.3,72],[-4.0,-58.5,85],[-5.8,-60.0,90],[-7.0,BED_Z,90],[-8.8,BED_Z,90]] },
-      { name:'욕실', room:true, cam:[-8.9,-66.4, 0],  link:[[-8.8,BED_Z,90],[-8.9,-62.6,35],[-8.6,-64.0,10],[-8.5,-65.4,0],[-8.9,-66.4,0]] },
-      { name:'샤워 · 세면', room:true, cam:[-8.5,-70.2, 88], link:[[-8.9,-66.4,0],[-8.8,-68.2,40],[-8.5,-70.2,88]] }
+      { name:'욕실', room:true, cam:[-9.0,-68.3, 0],  link:[[-8.8,BED_Z,90],[-8.9,-62.6,35],[-8.6,-64.0,10],[-8.5,-65.4,0],[-8.8,-66.8,0],[-9.0,-68.3,0]] },
+      { name:'샤워 · 세면', room:true, cam:[-8.5,-70.2, 88], link:[[-9.0,-68.3,0],[-8.8,-69.4,40],[-8.5,-70.2,88]] }
     ],
     exit:[[3.1,dz,-90]],
     enter:[[3.9,dz,90],[2.5,dz,90]],
@@ -169,7 +169,7 @@
       /* 창가: 짠 의자 둘과 작은 대리석 탁자 */
       kArmchair(B, -4.9,-56.6, facing(-4.9,-56.6,-3.4,-56.0), X.tweed); kArmchair(B, -1.9,-56.6, facing(-1.9,-56.6,-3.4,-56.0), X.tweed);
       kTable(B, -3.45,-56.2, { r:.3, h:.5, top:M.marbleDark, base:M.brass });
-      kPlant(g, 3.0,-55.1, 1.3, 'ficus'); kPlant(g, -6.3,-55.1, 1.2, 'palm');
+      kPlant(g, -6.3,-55.1, 1.2, 'palm');
       /* 다이닝: 대리석 상판 긴 식탁, 의자 여덟, 구슬 샹들리에 */
       kTableRect(B, -.2,-67.6, 3.4,1.1, 0, { h:.76, top:M.marbleWhite, leg:M.blackMetal });
       for (const cx of [-1.3,-.2,.9]){ kChair(B, cx,-68.62, 0, { seat:X.velvetSand, frame:M.blackMetal }); kChair(B, cx,-66.58, PI, { seat:X.velvetSand, frame:M.blackMetal }); }
@@ -179,6 +179,21 @@
       for (let i=0;i<11;i++){ const a = i/11*TAU*1.7, r = .15+.5*((i*37)%10)/10, px = -.2+Math.cos(a)*r, pz = -67.6+Math.sin(a)*r*.6, py = h-1.0-((i*53)%10)/10*1.1;
         put(B, bxg(.006,h-py,.006), M.blackMetal, px,(h+py)/2,pz); mesh(g, sph(.12,1,1,1,18), X.glowBulb, px,py,pz); halo(g, px,py,pz, .42, '#ffd8a0', .28); }
       pool(g, -.2,-67.6, 4.6,3.2, '#ffd9a8', .26);
+      /* ── 위스키 바 (동쪽 벽 창가 쪽): 병 진열장 + 가죽 상판 카운터 + 스툴 + 유리잔 걸이 ── */
+      const wz0 = -58.4, wz1 = -54.9, wzc = (wz0+wz1)/2, wl = wz1-wz0;
+      B.add(texBox(.58,.95,wl+.2,1), M.walnutDark, x1-.31,.475,wzc); B.add(texBox(.66,.05,wl+.26,1), M.marbleDark, x1-.31,.975,wzc); B.box(.68,.012,wl+.28, M.gold, x1-.31,.95,wzc);
+      kShelf(g, B, x1-.2, 1.1, wzc, wl+.1, 2.5, .4, 4, M.walnutDark, ['bottles','bottles','cups','bottles'], -PI/2);
+      B.box(.03,2.5,wl, M.warm, x1-.04,2.35,wzc); wash(g, x1-.5,2.4,wzc, wl+1,3.2, -PI/2, '#ffb35c', .3);
+      B.add(texBox(.7,.9,wl,1), M.walnutDark, 1.95,.45,wzc); for (let z=wz0+.12; z<wz1; z+=.2) B.box(.04,.82,.04, M.walnut, 1.58,.45,z);
+      B.add(texBox(.8,.06,wl+.1,1), X.leather, 1.93,1.0,wzc); B.box(.84,.015,wl+.14, M.gold, 1.93,.97,wzc);
+      B.box(.04,.04,wl, M.brass, 1.5,.2,wzc); for (const z of [wz0+.1,wz1-.1]) B.box(.04,.2,.04, M.brass, 1.5,.12,z);
+      for (let k=0;k<4;k++){ const z = wz0+.45+k*.85; put(B, cyl(.2,.2,.04,20), X.leather, 1.1,.72,z); put(B, cyl(.2,.2,.03,20), M.gold, 1.1,.69,z); put(B, cyl(.02,.02,.66,8), M.blackMetal, 1.1,.36,z); put(B, cyl(.18,.18,.02,18), M.brass, 1.1,.01,z); put(B, new THREE.TorusGeometry(.16,.01,6,20), M.brass, 1.1,.3,z, 0, PI/2); }
+      for (let k=0;k<5;k++){ const z = wz0+.25+k*.7; put(B, cyl(.03,.026,.08,10), X.ceramic, 1.95,1.05,z); put(B, cyl(.02,.02,.002,8), M.warm, 1.95,1.09,z); }
+      put(B, cyl(.1,.1,.25,14), M.glass, 1.95,1.15,wzc-.4); put(B, cyl(.08,.1,.18,14), X.lacquerGreen, 1.95,1.12,wzc+.5); put(B, cyl(.12,.12,.2,14), M.chrome, 1.95,1.15,wzc+.05); put(B, cyl(.03,.03,.12,8), M.gold, 1.95,1.31,wzc+.05);
+      B.box(.04,.04,wl, M.gold, 2.0,2.55,wzc); for (const z of [wz0+.1,wz1-.1]) B.box(.02,.7,.02, M.gold, 2.0,2.9,z);
+      for (let k=0;k<12;k++){ const z = wz0+.2+k*(wl-.4)/11; put(B, cyl(.004,.004,.1,4), M.gold, 2.0,2.45,z); put(B, cyl(.035,.01,.1,10), M.glass, 2.0,2.36,z); }
+      kPendant(g, B, 2.0, 2.3, wz0+.6, h, 'cone', .17); kPendant(g, B, 2.0, 2.3, wzc, h, 'cone', .17); kPendant(g, B, 2.0, 2.3, wz1-.6, h, 'cone', .17);
+      pool(g, 1.9,wzc, 2.6,wl+.8, '#ffb35c', .34);
       /* 다이닝 뒤 바(back bar): 호두나무 진열장 + 대리석 상판 */
       B.add(texBox(3.8,.95,.6,1), M.walnutDark, 1.6,.475,DZ+.32); B.add(texBox(3.9,.05,.66,1), M.marbleWhite, 1.6,.975,DZ+.33);
       kShelf(g, B, 1.6, 1.15, DZ+.26, 3.8, 2.7, .4, 5, M.walnutDark, ['bottles','cups','vases'], 0);
@@ -189,7 +204,7 @@
       plane(g, 3.4,3.5, glowMat('#cdb592',.7), -5.1,1.85,DZ+.03); plane(g, 3.4,3.5, M.glass, -5.1,1.85,DZ+.08);
       /* 동쪽 벽 액자와 몰딩 */
       kArt(g, I, 0, x1-.04, 2.1, -60.0, -PI/2, 1.5, 1.0);
-      for (const z of [-58.2,-61.8]) { B.box(.03,2.2,.9, molding, x1-.02,1.7,z); }
+      B.box(.03,2.2,.9, molding, x1-.02,1.7,-61.8);
 
       /* ════════ 침실 (x XW~WX, z BZ~BS) — 어두운 다마스크 벽, 은박 벽화, 크리스털 샹들리에 ════════ */
       const BX0 = XW, BX1 = WX-.1, BZ0 = BZ+.1, BZ1 = BS;
@@ -237,19 +252,35 @@
       kPlant(g, -13.9,-57.2, 1.3, 'palm'); kFloorLamp(g, B, -7.6,-57.2, 1.6);
       /* 동쪽 벽: 책장 + 액자 */
       kShelf(g, B, WX-.14-.2, 0, -64.2, 2.2, 2.6, .38, 5, M.walnutDark, ['books','bottles','vase','books','cups'], -PI/2);
-      kArt(g, I, 1, WX-.18, 3.3, -58.0, -PI/2, 1.3, .9);
+      B.add(texBox(.03,1.1,1.5,1), X.mirror, WX-.155,3.25,-58.0);
+      bar('x', WX-.1, -1, -58.8, -57.2, 2.68, 2.76, M.gold, .05, .05); bar('x', WX-.1, -1, -58.8, -57.2, 3.74, 3.82, M.gold, .05, .05);
+      bar('x', WX-.1, -1, -58.8, -58.72, 2.68, 3.82, M.gold, .05, .05); bar('x', WX-.1, -1, -57.28, -57.2, 2.68, 3.82, M.gold, .05, .05);
       gframe('x', WX-.1, -1, -63.0, -62.4, 3.3, 3.5);
-      /* 북쪽 벽: 화장대 + 아치 거울 + 벽등 */
-      const dzx = -12.15, dzz = BZ+.14+.3;
-      B.add(texBox(2.5,.78,.55,1), M.walnutDark, dzx,.39,dzz); B.add(texBox(2.6,.05,.62,1.2), M.marbleWhite, dzx,.805,dzz);
-      for (const sxp of [-.62,.62]) B.box(.02,.55,.01, M.brass, dzx+sxp,.4,dzz+.28);
-      for (const sxp of [-.9,-.3,.3,.9]) put(B, cyl(.02,.02,.025,10), M.gold, dzx+sxp,.55,dzz+.28, 0, PI/2);
-      mk(ext(archBody(1.5,2.3), .02), M.gold, dzx,1.1,BZ+.145); mk(ext(archBody(1.38,2.18), .03), X.mirror, dzx,1.16,BZ+.15);
-      kTableLamp(g, B, dzx-.85,.83,dzz); kTableLamp(g, B, dzx+.85,.83,dzz);
-      put(B, cyl(.07,.08,.03,18), M.gold, dzx,.84,dzz+.05); for (let k=0;k<3;k++) put(B, cyl(.025,.025,.1+k*.03,10), [X.ceramicBlack,X.potWhite,X.lacquerGreen][k], dzx-.2+k*.18,.89,dzz-.05);
-      sconce(dzx-1.02, 2.1, BZ+.14, 0, 1); sconce(dzx+1.02, 2.1, BZ+.14, 0, 1);
-      kStool(B, dzx, dzz+.62);
-      kPlant(g, -7.6,-64.4, 1.0, 'ficus');
+      /* 북쪽 벽: 고풍스러운 어두운 원목 데스크 (가죽 상판, 서랍장 둘, 선반, 황동 손잡이) */
+      const dzx = -12.15, dzz = BZ+.14+.5, dk = M.walnutDark;
+      B.add(texBox(2.9,.012,2.0,1), X.velvetWine, dzx,.013,dzz+.5);
+      B.add(texBox(2.1,.07,1.0,1), dk, dzx,.78,dzz); B.add(texBox(1.8,.012,.72,1), X.leatherBlack, dzx,.82,dzz);
+      B.box(1.82,.005,.02, M.gold, dzx,.827,dzz-.37); B.box(1.82,.005,.02, M.gold, dzx,.827,dzz+.37); B.box(.02,.005,.74, M.gold, dzx-.9,.827,dzz); B.box(.02,.005,.74, M.gold, dzx+.9,.827,dzz);
+      B.box(2.16,.045,1.06, M.walnut, dzx,.735,dzz); B.box(2.0,.12,.04, M.walnut, dzx,.68,dzz+.46);
+      for (const s of [-1,1]){
+        const px = dzx+s*.78;
+        B.add(texBox(.5,.66,.9,1), dk, px,.37,dzz-.02);
+        for (let k=0;k<3;k++){ B.box(.44,.18,.02, M.walnut, px,.18+k*.21,dzz+.44); B.box(.3,.03,.02, M.gold, px,.18+k*.21,dzz+.46); put(B, sph(.022,1,1,1,8), M.gold, px-.14,.18+k*.21,dzz+.46); put(B, sph(.022,1,1,1,8), M.gold, px+.14,.18+k*.21,dzz+.46); }
+        for (const q of [-1,1]) for (const r of [-1,1]) put(B, sph(.045,1,1,1,10), dk, px+q*.22,.04,dzz-.02+r*.4);
+      }
+      B.box(1.0,.5,.03, dk, dzx,.4,dzz-.45);
+      B.add(texBox(2.0,.06,.3,1), dk, dzx,1.1,dzz-.35); B.box(.03,.3,.3, dk, dzx-.97,.95,dzz-.35); B.box(.03,.3,.3, dk, dzx+.97,.95,dzz-.35);
+      for (let k=-2;k<=2;k++) B.box(.02,.26,.28, dk, dzx+k*.33,.95,dzz-.35);
+      B.box(2.04,.04,.34, M.walnut, dzx,1.13,dzz-.35);
+      for (let k=0;k<5;k++) put(B, bxg(.05+(k%2)*.02,.2,.18), [X.leather,X.velvetGreen,X.velvetWine,X.paper,X.leatherCream][k], dzx-.82+k*.12,1.0,dzz-.32);
+      kTableLamp(g, B, dzx-.72,.835,dzz+.1); kTableLamp(g, B, dzx+.72,.835,dzz+.1);
+      put(B, sph(.15,1,1,1,16), X.leatherCream, dzx+.35,.99,dzz+.12); put(B, cyl(.012,.012,.1,8), M.gold, dzx+.35,.86,dzz+.12); put(B, cyl(.06,.07,.03,14), M.gold, dzx+.35,.84,dzz+.12);
+      put(B, cyl(.035,.04,.05,12), X.ceramicBlack, dzx-.2,.86,dzz+.2); put(B, cyl(.004,.004,.2,4), M.gold, dzx-.17,.98,dzz+.2, 0, 0, 0, .5);
+      for (let k=0;k<3;k++) put(B, bxg(.28,.04,.2), [X.leather,X.velvetGreen,X.velvetWine][k], dzx-.05,.845+k*.04,dzz+.05+(k-1)*.02);
+      put(B, bxg(.34,.004,.24), X.paper, dzx-.1,.83,dzz+.28);
+      kArt(g, I, 1, dzx, 2.55, BZ+.18, 0, 1.5, 1.0); gframe('z', BZ+.1, 1, dzx-.95, dzx+.95, 1.55, 3.6, .03);
+      sconce(dzx-1.35, 2.2, BZ+.14, 0, 1); sconce(dzx+1.35, 2.2, BZ+.14, 0, 1);
+      kArmchair(B, dzx, dzz+1.3, facing(dzx,dzz+1.3,dzx,BZ), X.leather, { leg:dk });
       /* 천장: 어두운 우물 + 금 테두리 + 샹들리에 */
       const cxb = -10.65, czb = -61.0;
       B.add(texBox(5.6,.03,6.6,1.2), X.damaskWine, cxb,h-.015,czb);
@@ -295,7 +326,7 @@
       put(B, cyl(.018,.018,.78,8), M.gold, tx,.39,tz-1.2); put(B, new THREE.TorusGeometry(.14,.014,6,18,PI), M.gold, tx,.78,tz-1.1, 0, PI/2); put(B, cyl(.04,.04,.03,12), M.gold, tx,.015,tz-1.2);
       contactShadow(g, tx,tz, 2.8,2.8, .4); pool(g, tx,tz, 5,5, '#ffe3b8', .28);
       /* 욕조 앞 누빔 벤치 + 수건, 협탁 */
-      const bx = -10.15, bz = -68.7;
+      const bx = -12.2, bz = -69.7;
       B.add(roundedSlab(1.8,.9,.4,.1,.04), X.linen, bx,.34,bz, -PI/2);
       for (let i=0;i<4;i++) for (let j=0;j<3;j++) put(B, sph(.022,1,.6,1,8), M.gold, bx-.65+i*.43,.55,bz-.3+j*.3);
       for (const sxp of [-.8,.8]) for (const szp of [-.3,.3]) put(B, cyl(.025,.018,.14,8), M.gold, bx+sxp,.07,bz+szp);
@@ -303,7 +334,6 @@
       contactShadow(g, bx,bz, 2.1,1.2, .4);
       B.add(texBox(.62,.72,.62,1.2), M.marbleWhite, -9.3,.36,tz-.9); put(B, cyl(.12,.12,.02,18), M.gold, -9.3,.73,tz-.9); put(B, cyl(.03,.03,.14,8), X.paper, -9.3,.82,tz-.9);
       candelabra(-12.1,-72.9,1.5); candelabra(-9.0,-73.1,1.5);
-      kPlant(g, -7.9,-67.9, 1.1, 'ficus');
       /* 서쪽 벽: 이중 세면대 + 아치 거울 둘 + 벽등 */
       const vc = -71.3;
       B.add(texBox(.62,.1,4.4,1.2), M.marbleWhite, XW+.34,.9,vc); B.box(.62,.03,4.4, M.gold, XW+.34,.84,vc);
@@ -350,6 +380,19 @@
       B.box(.04,2.72,.04, M.gold, hx1,1.36,hz0); B.box(hx1-hx0+.04,.04,.04, M.gold, (hx0+hx1)/2,2.72,hz0);
       put(B, cyl(.012,.012,.5,8), M.gold, (hx0+hx1)/2,2.45,(hz0+hz1)/2); mesh(g, cyl(.22,.22,.02,28), M.chrome, (hx0+hx1)/2,2.68,(hz0+hz1)/2); halo(g, (hx0+hx1)/2,1.6,(hz0+hz1)/2, 1.2, '#cfe8ff', .12);
       B.add(texBox(.5,.45,2.0,1), M.marbleWhite, hx0+.35,.23,(hz0+hz1)/2);
+      /* 샤워 설비: 큰 레인 헤드 둘, 서쪽 벽 샤워 기둥(핸드 샤워·온도 조절기), 뒷벽 바디 제트, 선반 니치 */
+      const sxm = (hx0+hx1)/2, szm = (hz0+hz1)/2;
+      for (const sxp of [-.7,.7]){ const px = sxm+sxp; put(B, cyl(.014,.014,.55,8), M.gold, px,2.5,hz1-.45); put(B, cyl(.014,.014,.45,8), M.gold, px,2.77,hz1-.23, 0, PI/2); mesh(g, cyl(.3,.3,.025,36), M.chrome, px,2.62,szm-.15); for (let k=0;k<12;k++){ const a2 = k/12*TAU; put(B, cyl(.012,.012,.012,6), M.black, px+Math.cos(a2)*.2,2.6,szm-.15+Math.sin(a2)*.2); } halo(g, px,1.7,szm-.15, 1.0, '#d6ecff', .1); }
+      const rx = hx0+.1;
+      put(B, cyl(.013,.013,1.7,8), M.gold, rx,1.45,szm+.35); put(B, cyl(.04,.04,.02,14), M.gold, rx,.6,szm+.35, 0, 0, 0, PI/2);
+      put(B, bxg(.03,.3,.14), M.gold, rx-.02,1.1,szm-.15); for (const dy of [-.07,.07]) put(B, cyl(.035,.035,.04,14), M.chrome, rx,1.1+dy,szm-.15, 0, 0, 0, PI/2);
+      put(B, bxg(.05,.05,.05), M.gold, rx+.03,1.5,szm+.35); put(B, cyl(.018,.018,.28,8), M.chrome, rx+.07,1.38,szm+.35);
+      put(B, new THREE.TorusGeometry(.18,.01,6,18,PI*1.3), M.chrome, rx+.12,.9,szm+.15, 0, 0, PI/2); put(B, cyl(.03,.03,.012,10), M.chrome, rx+.1,1.4,szm+.4, 0, 0, 0, PI/2);
+      for (const yy of [1.0,1.45,1.9]) for (const xx of [sxm-.5,sxm+.5]){ put(B, cyl(.055,.055,.03,16), M.chrome, xx,yy,hz1-.07, 0, PI/2); put(B, cyl(.03,.03,.03,12), M.black, xx,yy,hz1-.085, 0, PI/2); }
+      B.add(texBox(.5,.5,.12,1), X.marbleDarkGold, sxm,1.55,hz1-.07); B.box(.5,.04,.14, M.gold, sxm,1.31,hz1-.07); B.box(.5,.04,.14, M.gold, sxm,1.79,hz1-.07); for (let k=0;k<3;k++) put(B, cyl(.035,.035,.18,10), [X.lacquerWhite,X.ceramicBlack,X.potTerra][k], sxm-.15+k*.15,1.42,hz1-.07);
+      put(B, cyl(.1,.1,.01,18), M.chrome, sxm+.5,.014,szm+.2); B.box(.02,.9,.03, M.gold, hx1-.08,1.1,hz0-.02);
+      B.box(.03,.03,.75, M.gold, hx1-.1,1.15,hz0-.375+.0);
+      halo(g, sxm,1.0,szm, 1.8, '#e8f4ff', .14);
       for (const [x,z] of [[-13.2,-72.0],[-11.2,-72.6],[-8.4,-72.4],[-12.7,-67.2],[-9.0,-67.2]]) downlight(g, B, x, z, h, '#fff4e0', .3, .8);
 
       /* ════════ 드레싱룸 (x WX~x1, z z0~DZ) ════════ */
