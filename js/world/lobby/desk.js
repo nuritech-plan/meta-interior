@@ -35,12 +35,14 @@ function buildDesk(g){
   layer(.03, 1.06, 1.07, M.marbleWhite);
   /* 앞면에 세로로 새겨진 얇은 홈 (대리석 면을 나누는 그림자 선) */
   const groove = new THREE.BoxGeometry(.014,.74,.014);
-  for (let x=-DESK.L+.3; x<=DESK.L-.2; x+=.62) B.add(groove, M.blackMetal, x, .54, DESK.zs(x)+h-.018);
+  for (let x=-DESK.L+.3; x<=DESK.L-.2; x+=.62) if (Math.abs(x-1.4) > 1.0) B.add(groove, M.blackMetal, x, .54, DESK.zs(x)+h-.018);   // 로고 자리는 매끈하게 비운다
   B.flush(g, { cast:true, receive:true });
 
   /* 앞면 로고판 */
   const lx = 1.4, slope = -.44*lx/(DESK.L*DESK.L);
-  const lg = new THREE.Group(); lg.position.set(lx, .55, DESK.zs(lx)+h-.012); lg.rotation.y = -Math.atan(slope); g.add(lg);
+  { const px = 1.4, sl = -.44*px/(DESK.L*DESK.L), pl = new THREE.Group(); pl.position.set(px,.5,DESK.zs(px)+h-.014); pl.rotation.y = -Math.atan(sl); g.add(pl);
+    mesh(pl, new THREE.BoxGeometry(1.9,.62,.012), M.marbleWhite, 0,0,0); mesh(pl, new THREE.BoxGeometry(1.96,.02,.016), M.brass, 0,.31,0); mesh(pl, new THREE.BoxGeometry(1.96,.02,.016), M.brass, 0,-.31,0); mesh(pl, new THREE.BoxGeometry(.02,.64,.016), M.brass, -.97,0,0); mesh(pl, new THREE.BoxGeometry(.02,.64,.016), M.brass, .97,0,0); }
+  const lg = new THREE.Group(); lg.position.set(lx, .55, DESK.zs(lx)+h+.004); lg.rotation.y = -Math.atan(slope); g.add(lg);
   const w = wordmark(lg, .16, M.brass, .01); w.position.x = -w.userData.width/2;
   label(lg, 1.5,.1, (x,W,H)=>text(x,'RECEPTION',W/2,H/2,H*.56,'#8d6f43',{f:F_EN,w:500,sp:H*.45}), 0,-.14,.012);
 

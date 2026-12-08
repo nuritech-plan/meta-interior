@@ -63,6 +63,9 @@ function makeInteriorMaterials(){
   X.mosaic = phy({ map:wrapRepeat(tex(mosaicCanvas())), roughness:.12, clearcoat:.6, clearcoatRoughness:.06, envMapIntensity:.9 });
   X.medallion = phy({ map:tex(medallionCanvas()), roughness:.12, clearcoat:.6, clearcoatRoughness:.06, envMapIntensity:.9 });
   X.mural = phy({ map:tex(muralCanvas()), roughness:.32, metalness:.25, clearcoat:.2, envMapIntensity:.8 });
+  X.suede = soft(velvetCanvas('#3d2b23'),2,2,{ roughness:.92, envMapIntensity:.25 });
+  X.brownLinen = soft(velvetCanvas('#6e4529'),2,2,{ roughness:.9, envMapIntensity:.25 });
+  X.brownLinenDark = soft(velvetCanvas('#4a2e1e'),2,2,{ roughness:.9, envMapIntensity:.25 });
   X.damask = std({ map:wrapRepeat(tex(damaskCanvas())), roughness:.78, metalness:.08, envMapIntensity:.4 });
   X.damaskWine = std({ map:wrapRepeat(tex(damaskCanvas('#3a1d28','206,164,100'))), roughness:.78, metalness:.08, envMapIntensity:.4 });
   X.marbleDarkGold = phy({ map:wrapRepeat(tex(marbleCanvas(1024,1024,'#2a2623','196,160,100',{n:9,width:7}))), roughness:.14, clearcoat:.65, clearcoatRoughness:.07, envMapIntensity:.8 });

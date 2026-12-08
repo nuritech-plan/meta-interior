@@ -63,8 +63,8 @@ function buildArtWall(g){
   const short = liveBanners('slideBanners').length > 0;
   const logoY = short ? 4.15 : 3.5, logoH = .62, cx = (x0+x1)/2 + .6;
   const w = wordmark(g, logoH, M.brass, .06); w.position.set(cx - w.userData.width/2, logoY, -4.155);
-  label(g, 5.4,.3, (c2,W,H)=>text(c2,BRAND.sub,W/2,H/2,H*.5,'#e6d2a6',{f:F_EN,w:400,sp:H*.55}), cx, logoY-.26, -4.15, 0, 2048);
-  if (!short) label(g, 5.6,.3, (c2,W,H)=>text(c2,BRAND.slogan,W/2,H/2,H*.55,'#d9c9aa',{f:F_SERIF,w:300,sp:H*.12}), cx, logoY-.68, -4.15, 0, 2048);
+  label(g, 6.2,.42, (c2,W,H)=>{ c2.fillStyle = 'rgba(22,15,9,.62)'; c2.fillRect(W*.04,H*.1,W*.92,H*.8); text(c2,BRAND.sub,W/2,H/2,H*.46,'#fff0cc',{f:F_EN,w:600,sp:H*.42}); }, cx, logoY-.3, -4.15, 0, 2048);
+  if (!short) label(g, 4.6,.46, (c2,W,H)=>{ c2.fillStyle = 'rgba(22,15,9,.62)'; c2.fillRect(W*.04,H*.08,W*.92,H*.84); text(c2,BRAND.slogan,W/2,H/2,H*.5,'#fff0cc',{f:F_SERIF,w:500,sp:H*.1}); }, cx, logoY-.82, -4.15, 0, 2048);
 }
 
 /* 로비 천장: 8m 높이의 흰 천장. 아치 곡선을 따르는 큰 코브 조명, 매입 조명, 선 조명, 황동 링 샹들리에 */
