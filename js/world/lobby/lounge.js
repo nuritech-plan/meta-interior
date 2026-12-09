@@ -74,9 +74,9 @@ function buildLounge(g){
   }
   for (const z of [-2.4,4.4,11.2,18.0]) wash(g, L.x0+.2,3.6,z, 3.8,7.0, PI/2, '#ffcf95', .12);
   /* 쇼룸 안내판: 복도 입구 위 */
-  const sign = new THREE.Group(); sign.position.set(5.5, 4.9, -4.2); g.add(sign);
-  mesh(sign, roundedSlab(4.6,.9,.08,.04), M.blackMetal);
-  label(sign, 4.4,.84, (x,W,H2)=>{ text(x,'SHOWROOM GALLERY',W*.46,H2*.36,H2*.27,'#ead6a8',{f:F_EN,w:500,sp:H2*.08}); text(x,'쇼룸 갤러리',W*.46,H2*.73,H2*.22,'#cfc8bb'); text(x,'→',W*.92,H2*.5,H2*.5,'#ead6a8',{f:F_EN,w:300}); }, 0,0,.05);
-  const sb = new Batch(); sb.box(3.4,.06,.2, M.brass, 5.5,3.52,-4.2); sb.flush(g);
-  decal(g, 4.6,2.4, additive('#ffcf95',.2,washTex), 5.5,4.2,-4.1, 0);
+  const sign = new THREE.Group(); sign.position.set(5.95, 4.9, -4.2); g.add(sign);
+  mesh(sign, roundedSlab(3.9,.9,.08,.04), M.blackMetal);
+  label(sign, 3.7,.84, (x,W,H2)=>{ text(x,'SHOWROOM GALLERY',W*.5,H2*.36,H2*.27,'#ead6a8',{f:F_EN,w:500,sp:H2*.08}); text(x,'쇼룸 갤러리',W*.5,H2*.73,H2*.22,'#cfc8bb'); }, 0,0,.05, 0, 1536);
+  const sb = new Batch(); sb.box(3.4,.06,.2, M.brass, 5.95,3.52,-4.2); sb.flush(g);
+  decal(g, 4.2,2.4, additive('#ffcf95',.2,washTex), 5.95,4.2,-4.1, 0);
 }

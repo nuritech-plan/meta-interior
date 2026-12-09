@@ -47,6 +47,53 @@ function doorButton(g, zone, x,y,z, ry, name, stop, target){
   let t = rnd(3); tickers.push({ zone, fn:dt => { t += dt; glow.material.opacity = .26 + .14*Math.sin(t*2.6); } });
   return b;
 }
+/* 추상화 액자 (사진 슬롯과 상관없는 장식용) */
+const _paintMat = {};
+function kPaint(g, x, y, z, ry, w=1.2, h=.9, idx=0){
+  const f = new THREE.Group(); f.position.set(x,y,z); f.rotation.y = ry; g.add(f);
+  const key = idx % 4; if (!_paintMat[key]){ _paintMat[key] = basic({ map:tex(abstractCanvas(key)) }); _paintMat[key].toneMapped = false; }
+  const F = new Batch(), t = .05;
+  F.box(w+t*2+.1,h+t*2+.1,.04, M.gold, 0,0,0); F.box(w+.1,h+.1,.045, X.paper, 0,0,.004);
+  F.flush(f); plane(f, w,h, _paintMat[key], 0,0,.03);
+  halo(f, 0,h/2+.2,.2, w*1.1, '#ffe0b0', .16);
+  return f;
+}
+/* 크리스털 샹들리에 (다단): tiers [{r, dy(천장에서 내려온 거리), n(촛불 수)}] */
+function kChandelier(g, cx, cz, top, tiers, casc=11){
+  const B = new Batch(), C = new Batch(), dropG = new THREE.OctahedronGeometry(.04,0), beadG = new THREE.SphereGeometry(.014,8,6);
+  const drop = (x,y,z,s=1) => put(C, dropG, X.crystal, x,y,z, 0,0,0,0, s,s*2.2,s), bead = (x,y,z) => put(C, beadG, X.crystal, x,y,z);
+  const last = tiers[tiers.length-1], bot = top - last.dy - .3;
+  put(B, cyl(.34,.42,.06,32), M.brass, cx,top-.03,cz); put(B, cyl(.12,.12,.12,16), M.gold, cx,top-.12,cz);
+  put(B, cyl(.035,.035,top-bot,10), M.brass, cx,(top+bot)/2,cz); put(B, sph(.11,1,1.6,1,14), M.gold, cx,bot,cz);
+  for (const t of tiers){
+    const y = top - t.dy, r = t.r;
+    put(B, new THREE.TorusGeometry(r,.024,8,72), M.gold, cx,y,cz, 0, PI/2); put(B, new THREE.TorusGeometry(r*.8,.012,6,64), M.brass, cx,y-.07,cz, 0, PI/2);
+    put(B, sph(.09,1,1.4,1,12), M.gold, cx,y+.5,cz);
+    for (let i=0;i<t.n;i++){
+      const a = i/t.n*TAU, a2 = (i+1)/t.n*TAU, px = cx+Math.cos(a)*r, pz = cz+Math.sin(a)*r;
+      if (i % 2 === 0){ const arm = new THREE.CatmullRomCurve3([V3(cx,y+.5,cz), V3(cx+Math.cos(a)*r*.45,y+.68,cz+Math.sin(a)*r*.45), V3(px,y+.04,pz)]); B.add(new THREE.TubeGeometry(arm,14,.012,6,false), M.brass); }
+      put(B, cyl(.04,.025,.04,10), M.gold, px,y+.02,pz); put(B, cyl(.016,.016,.12,8), X.ceramic, px,y+.1,pz); put(B, sph(.022,1,1.6,1,8), X.glowBulb, px,y+.19,pz);
+      drop(px,y-.1,pz,1.3); drop(px,y-.3,pz,.9);
+      const m = Math.max(4, Math.round(r*3.2));
+      for (let k=1;k<=m;k++){ const u = k/(m+1), aa = lerp(a,a2,u), sag = Math.sin(PI*u)*(.16+r*.06), bx = cx+Math.cos(aa)*r, bz = cz+Math.sin(aa)*r; bead(bx,y-.04-sag,bz); if (k === Math.ceil(m/2)) drop(bx,y-.04-sag-.12,bz,1.1); }
+    }
+  }
+  for (let k=0;k<casc;k++) drop(cx, bot-.08-k*.11, cz, Math.max(.5,1.5-k*.1));
+  halo(g, cx, top-tiers[0].dy, cz, tiers[0].r*3.2, '#ffe3b0', .3); halo(g, cx, top-last.dy, cz, last.r*3, '#fff0d0', .26);
+  B.flush(g); C.flush(g);
+}
+/* 관람 지점 바닥 표시: 금색 고리가 숨 쉬듯 번지고, 눌러서 그 지점으로 걸어갈 수 있다 */
+function viewMarker(g, zone, x, z, stop){
+  const m = new THREE.Group(); m.position.set(x,.04,z); g.add(m);
+  const ring = mesh(m, new THREE.TorusGeometry(.34,.016,8,48), M.brass, 0,0,0); ring.rotation.x = PI/2;
+  const glow = plane(m, .9,.9, additive('#ffd58f',.5), 0,0,0, -PI/2); glow.renderOrder = 2;
+  const wave = new THREE.Mesh(new THREE.TorusGeometry(.34,.012,6,48), basic({ color:'#ffe3b0', transparent:true, opacity:.4, depthWrite:false })); wave.rotation.x = PI/2; m.add(wave);
+  const dot = mesh(m, new THREE.CircleGeometry(.07,20), M.brass, 0,.002,0); dot.rotation.x = -PI/2;
+  const hit = plane(m, 1.5,1.5, basic({}), 0,.03,0, -PI/2); hit.visible = false;
+  hit.userData.act = 'go'; hit.userData.stop = stop; hit.userData.zone = zone; clickables.push(hit);
+  let t = rnd(3); tickers.push({ zone, fn:dt => { t += dt; const k = (t*.55) % 1; wave.scale.set(1+k*.9,1+k*.9,1); wave.material.opacity = .45*(1-k); glow.material.opacity = .4 + .15*Math.sin(t*2.4); } });
+  return m;
+}
 /* 바닥·천장 면 (질감은 미터/tile 로 깐다) */
 function floorPlane(parent, x0,x1, z0,z1, y, mat, up=true, tile=3){
   const w = x1-x0, d = z1-z0, geo = new THREE.PlaneGeometry(w,d), uv = geo.attributes.uv.array;
@@ -189,18 +236,51 @@ function kPlant(g, x, z, k=1, kind='ficus', pot){
 }
 /* 책·소품이 놓인 선반. w·h·d 크기, rows 칸 수, wood 재질. items: 'books' | 'bottles' | 'cups' | 'vases' 중 칸마다 하나 */
 function kShelf(g, B, x, y, z, w, h, d, rows, wood, items=[], yaw=0){
-  const L = frameOf(B,x,z,yaw);
+  const L = frameOf(B,x,z,yaw), T = .028, r2 = v => Math.round(v*100)/100;
+  const bookMats = [X.leather,X.velvetGreen,X.velvetWine,X.paper,X.velvetNavy,X.leatherCream,X.velvetMustard];
+  const pickBook = i => bookMats[(i*5+3)%bookMats.length], pickPot = i => [X.potWhite,X.ceramic,X.ceramicBlack,X.potTerra,X.lacquerGreen][i%5];
+  rows = Math.max(2, Math.min(rows, Math.floor(h/.42)));                              // 칸 높이는 40cm 이상
+  const wts = []; for (let r=0;r<rows;r++) wts.push(.85 + ((r*37+5)%7)/7*.55); const sw = wts.reduce((p,q)=>p+q,0), usable = h - T*(rows+1);
+  const rh = wts.map(v => usable*v/sw), bs = [y]; for (let r=0;r<rows;r++) bs.push(bs[r] + T + rh[r]);
   L(bxg(.03,h,d), wood, -w/2,y+h/2,0); L(bxg(.03,h,d), wood, w/2,y+h/2,0); L(bxg(w,h,.012), M.slatBack, 0,y+h/2,-d/2+.006);
-  for (let r=0;r<=rows;r++) L(bxg(w,.025,d), wood, 0, y+.0125+r*(h-.025)/rows, 0);
+  for (let k=0;k<=rows;k++) L(bxg(w,T,d), wood, 0, bs[k]+T/2, 0);
+  const fx = ((w*10)|0);
   for (let r=0;r<rows;r++){
-    const by = y + .025 + r*(h-.025)/rows, kind = items[r % Math.max(items.length,1)], gap = (h-.025)/rows;
-    if (!kind) continue;
-    let px = -w/2+.08;
-    while (px < w/2-.08){
-      if (kind === 'books'){ const bw = rnd(.025,.05), bh = rnd(.16,Math.min(.3,gap-.04)); L(bxg(bw,bh,d*.7), [X.leather,X.velvetGreen,X.velvetWine,X.paper,X.velvetNavy,X.leatherCream][(rnd()*6)|0], px+bw/2,by+bh/2,0); px += bw+.004; }
-      else if (kind === 'bottles'){ const bh = rnd(.2,Math.min(.32,gap-.05)); L(cyl(.032,.034,bh,12), [X.lacquerGreen,X.ceramicBlack,X.velvetWine,X.glowBulb][(rnd()*4)|0], px,by+bh/2,0); L(cyl(.012,.014,.07,8), M.black, px,by+bh+.03,0); px += .09; }
-      else if (kind === 'cups'){ L(cyl(.04,.032,.055,14), X.ceramic, px,by+.028,0); L(cyl(.04,.032,.055,14), X.ceramicBlack, px+.09,by+.028,0); px += .2; }
-      else { const vh = rnd(.14,.26); L(cyl(.05,.07,vh,14), [X.potWhite,X.potTerra,X.potBlack][(rnd()*3)|0], px,by+vh/2,0); px += rnd(.18,.3); }
+    const base = bs[r]+T, ch = rh[r], n = Math.max(1, Math.round(w/(1.05+.4*((r*5+fx)%3))));   // 칸마다 폭이 다르다
+    for (let i=1;i<n;i++) L(bxg(.022,ch,d*.97), wood, r2(-w/2+w*i/n), base+ch/2, 0);
+    for (let ci=0;ci<n;ci++){
+      const xl = -w/2+w*ci/n+.03, xr = -w/2+w*(ci+1)/n-.03, cw = xr-xl, cx = (xl+xr)/2, kind = items[(r+ci) % Math.max(items.length,1)];
+      if (!kind || cw < .3) continue;
+      const m = (r*7+ci*3+fx) % 4, mx = r2(cx), room = Math.min(ch-.05, .42);
+      const vase = (px, vh, i) => { L(cyl(r2(.04+vh*.08),r2(.055+vh*.1),r2(vh),14), pickPot(i), px,base+vh/2,0); L(cyl(.004,.004,.2,4), M.brass, px,base+vh+.08,0, 0,0,.12); L(sph(.05,1,1.1,1,8), X.velvetGreen, px+.02,base+vh+.18,0); };
+      const books = (px, nb) => { let q = px; for (let k=0;k<nb;k++){ const bw = r2(.028+((k*7+r)%4)*.008), bh = r2(Math.min(room-.04, .2+((k*5+ci)%5)*.03)); L(bxg(bw,bh,d*.62), pickBook(k+r), q+bw/2,base+bh/2,0); q += bw+.004; } return q; };
+      const lying = (px, nb) => { for (let k=0;k<nb;k++) L(bxg(r2(.22-k*.015),.036,d*.55), pickBook(k+ci), px,base+.018+k*.037,0); };
+      const bottle = (px, bh, mat) => { L(cyl(.032,.034,r2(bh),12), mat, px,base+bh/2,0); L(cyl(.012,.016,.08,8), M.black, px,base+bh+.04,0); };
+      const art = px => { L(bxg(.22,.28,.014), M.brass, px,base+.15,-d*.18, -.12); L(bxg(.18,.24,.016), X.paper, px,base+.15,-d*.18+.002, -.12); };
+      const sphere = px => L(sph(.07,1,1,1,12), m % 2 ? M.brass : X.ceramic, px,base+.07,0);
+      const candle = px => { L(cyl(.012,.022,.17,8), M.brass, px,base+.085,0); L(cyl(.014,.014,.1,8), X.lacquerWhite, px,base+.22,0); };
+      if (kind === 'books'){
+        if (m === 0){ const e = books(xl+.04, Math.min(7, Math.floor(cw*.5/.04))); vase(Math.min(xr-.1, e+.14), .18, r+ci); }
+        else if (m === 1){ lying(xl+cw*.35, 3); sphere(xl+cw*.35); sphere(xl+cw*.35 + .0); candle(xr-.1); }
+        else if (m === 2){ books(xl+.05, 4); candle(xr-.1); }
+        else { art(cx); L(cyl(.06,.045,.08,12), X.potTerra, xr-.12,base+.04,0); L(sph(.06,1,1,1,8), X.velvetGreen, xr-.12,base+.14,0); }
+      } else if (kind === 'bottles'){
+        const cols = [X.lacquerGreen,X.ceramicBlack,X.velvetWine,X.velvetMustard,X.leather];
+        if (m === 0){ for (let k=0;k<3;k++) bottle(r2(xl+.12+k*.11), r2(.24+(k%2)*.06), cols[(k+r)%5]); }
+        else if (m === 1){ bottle(xl+.14,.3,cols[r%5]); bottle(xl+.27,.26,cols[(r+2)%5]); L(cyl(.03,.026,.08,10), M.glass, cx+.1,base+.04,0); }
+        else if (m === 2){ L(cyl(.07,.09,.2,14), M.glass, cx-.08,base+.1,0); L(sph(.05,1,1,1,10), M.glass, cx-.08,base+.23,0); for (let k=0;k<2;k++) L(cyl(.03,.02,.09,10), M.glass, cx+.1+k*.09,base+.045,0); }
+        else { bottle(xl+.15,.34,cols[(r+1)%5]); L(cyl(.11,.06,.07,16), X.ceramic, cx+.1,base+.035,0); }
+      } else if (kind === 'cups'){
+        if (m === 0){ L(bxg(.36,.015,.24), wood, cx,base+.008,0); for (let k=0;k<3;k++) L(cyl(.036,.028,.05,12), X.ceramic, cx-.1+k*.1,base+.04,0); }
+        else if (m === 1){ for (let k=0;k<4;k++) L(cyl(.036,.028,.05,12), k%2 ? X.ceramicBlack : X.ceramic, r2(xl+.1+k*Math.min(.13,(cw-.2)/3)),base+.025,0); }
+        else if (m === 2){ L(sph(.07,1,.85,1,12), X.ceramicBlack, cx-.08,base+.06,0); for (let k=0;k<2;k++) L(cyl(.034,.026,.05,12), X.ceramic, cx+.07+k*.09,base+.025,0); }
+        else { for (let k=0;k<4;k++) L(cyl(.1,.1,.014,16), X.ceramic, cx-.06,base+.008+k*.016,0); L(cyl(.036,.028,.05,12), X.ceramic, cx+.12,base+.025,0); }
+      } else {
+        if (m === 0) vase(cx, .26, r+ci);
+        else if (m === 1){ vase(xl+.12, .2, r); vase(xl+.3+Math.min(.1,cw*.1), .13, ci+3); }
+        else if (m === 2){ L(cyl(.12,.07,.07,18), X.ceramic, cx-.06,base+.035,0); sphere(cx+.1); }
+        else { L(cyl(.06,.045,.09,12), X.potTerra, xl+.13,base+.045,0); L(sph(.07,1,1,1,8), X.velvetGreen, xl+.13,base+.16,0); lying(xr-.17, 2); }
+      }
     }
   }
 }

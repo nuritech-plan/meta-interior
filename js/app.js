@@ -115,7 +115,7 @@ async function boot(){
     Banners.build(lobby);
     const rooms = [];
     for (const [i,msg] of [[1,'카페를 꾸미고 있습니다'],[2,'피부과를 꾸미고 있습니다'],[3,'레스토랑을 꾸미고 있습니다'],[4,'스위트룸을 꾸미고 있습니다']]){
-      const g = group(); HALLS[i].build(g); rooms.push(g); await progress(62+i*7, msg);
+      const g = group(); HALLS[i].build(g); HALLS[i].stops.forEach((st,j) => viewMarker(g, i, st.cam[0], st.cam[1], HALL_FIRST[i]+j)); rooms.push(g); await progress(62+i*7, msg);
     }
     zones.push([lobby],[rooms[0]],[rooms[1]],[rooms[2]],[rooms[3]]);
     await within(Promise.all(pendingImages), 6000);

@@ -36,6 +36,7 @@ function rev(pts, free=false){
 function hallLeg(h, j, k, free=false){
   const H = HALLS[h], at = i => stopOf(h,i);
   if (j === k) return [at(j).cam];
+  if (H.direct){ const p = H.direct(Math.min(j,k), Math.max(j,k)); if (p) return j < k ? p : rev(p, free); }
   if (Math.abs(j-k) === 1) return j < k ? at(k).link : rev(at(j).link, free);
   if (H.star){
     if (j === 0 || k === 0){ const m = j === 0 ? k : j, p = (H.from0 && H.from0[m]) || at(m).link; return j === 0 ? p : rev(p, free); }
@@ -45,7 +46,9 @@ function hallLeg(h, j, k, free=false){
   const parts = []; for (let i=j; i !== k; i++) parts.push(hallLeg(h, i, i+1));
   return join(...parts);
 }
-const doorOut = h => { const c = stopOf(h,0).cam, z = doorZ(h); return [[c[0],z,c[2]],[c[0]+.7,z,0],[3.5,z,-90]]; };
+const doorOut = (h, left, fromRoom) => { const c = stopOf(h,0).cam, z = doorZ(h), x = c[0]+.7;
+  if (fromRoom) return left ? [[x,z,180],[3.5,z,270]] : [[x,z,-60],[3.5,z,-90]];
+  return left ? [[c[0],z,c[2]],[x,z,180],[3.5,z,270]] : [[c[0],z,c[2]],[x,z,0],[3.5,z,-90]]; };
 /* 복도: 문 a(z=za) 에서 나와 목표(문 zb, 또는 로비 쪽)까지 */
 function corridorFrom(za, toLobby, zb){
   const deeper = !toLobby && zb < za, s = deeper ? -1 : 1;
@@ -61,7 +64,8 @@ function route(a, b){
   else {
     const parts = [];
     if (sa.hall === 0) parts.push([[0,L,0],[2.4,2.15,-28],[4.75,.5,-20]]);
-    else parts.push(hallLeg(sa.hall, sa.j, 0, true), sa.j ? [[stopOf(sa.hall,0).cam[0]+.7,doorZ(sa.hall),-60],[3.5,doorZ(sa.hall),-90]] : doorOut(sa.hall));
+    else { const left = sb.hall < sa.hall;                   // 이전 전시관(로비 쪽)으로 갈 때는 왼쪽으로, 다음 전시관으로 갈 때는 오른쪽으로 돌아서 나간다
+      parts.push(hallLeg(sa.hall, sa.j, 0, true), doorOut(sa.hall, left, !!sa.j)); }
     const za = sa.hall ? doorZ(sa.hall) : -3, zb = sb.hall ? doorZ(sb.hall) : -3;
     if (sb.hall === 0){
       parts.push(corridorFrom(za, true), [[CX,-6,-178],[CX,-3,-180],[3.4,-.2,-225],[1.6,3.0,-300],[0,L,-360]]);

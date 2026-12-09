@@ -9,10 +9,25 @@
     en:'HOTEL SUITE', name:'5성급 스위트룸 쇼룸',
     stops:[
       { name:'스위트 거실', cam:[2.5, dz, 90] },
-      { name:'침실', room:true, cam:[-8.8, BED_Z, 90], link:[[2.5,dz,90],[1.6,-61.0,62],[-.4,-58.3,72],[-4.0,-58.5,85],[-5.8,-60.0,90],[-7.0,BED_Z,90],[-8.8,BED_Z,90]] },
-      { name:'욕실', room:true, cam:[-9.0,-68.3, 0],  link:[[-8.8,BED_Z,90],[-8.9,-62.6,35],[-8.6,-64.0,10],[-8.5,-65.4,0],[-8.8,-66.8,0],[-9.0,-68.3,0]] },
-      { name:'샤워 · 세면', room:true, cam:[-8.5,-70.2, 88], link:[[-9.0,-68.3,0],[-8.8,-69.4,40],[-8.5,-70.2,88]] }
+      { name:'위스키 바', cam:[-0.3,-57.2, -90] },
+      { name:'침실', cam:[-5.7, BED_Z, 90] },
+      { name:'욕실', room:true, cam:[-8.5,-63.8, 0] },
+      { name:'샤워 · 세면', room:true, cam:[-8.6,-67.0, 88] }
     ],
+    /* 정차 지점 사이 직행 길 (중간 지점을 거치지 않는다). 방은 모두 문 앞에서 바라본다 */
+    direct(j,k){
+      if (j >= k) return null;
+      const P = {
+        '0_1':[[2.5,dz,90],[2.3,-63.0,150],[1.8,-60.6,175],[0.9,-58.8,-135],[-0.3,-57.2,-90]],
+        '0_2':[[2.5,dz,90],[1.6,-61.0,62],[-.4,-58.3,72],[-4.0,-58.5,85],[-5.7,BED_Z,90]],
+        '1_2':[[-0.3,-57.2,-90],[-1.4,-58.2,-20],[-3.0,-59.2,50],[-4.8,-60.2,85],[-5.7,BED_Z,90]],
+        '2_3':[[-5.7,BED_Z,90],[-7.0,BED_Z,90],[-8.0,-61.7,40],[-8.5,-62.8,10],[-8.5,-63.8,0]],
+        '3_4':[[-8.5,-63.8,0],[-8.5,-65.4,0],[-8.6,-66.6,40],[-8.6,-67.0,88]]
+      };
+      const out = []; let cur = j;
+      while (cur < k){ const nx = cur === 0 ? (k === 1 ? 1 : 2) : cur+1; out.push(P[cur+'_'+nx]); cur = nx; }
+      return out.length === 1 ? out[0] : join(...out);
+    },
     exit:[[3.1,dz,-90]],
     enter:[[3.9,dz,90],[2.5,dz,90]],
     facade:{ mat:() => M.walnutDark, trim:() => M.brass, tag:'GRAND SUITE', tagKr:'5성급 스위트' },
@@ -108,10 +123,10 @@
       partition(B, X.plasterDark, [XW-.2,BS+.1],[WX,BS+.1], { t:.2, h });
       partition(B, wall, [WX,DZ],[x1,DZ], { t:.2, h, open:[{ c:-2.0, w:1.9, h:3.0 }], frame:M.brass });
       /* 방 입구 이동 버튼 (벽 덮개가 .04 두꺼워서 방 안쪽 버튼은 그만큼 띄운다) */
-      doorButton(g, I, WX+.115, 1.5, BED_Z+2.0, PI/2, '침실 들어가기', HALL_FIRST[I]+1, [WX, BED_Z]);
+      doorButton(g, I, WX+.115, 1.5, BED_Z+2.0, PI/2, '침실 들어가기', HALL_FIRST[I]+2, [WX, BED_Z]);
       doorButton(g, I, WX-.19, 1.5, BED_Z+1.9, -PI/2, '거실로', HALL_FIRST[I], [WX, BED_Z]);
-      doorButton(g, I, -10.4, 1.5, BZ+.19, 0, '욕실 들어가기', HALL_FIRST[I]+2, [-8.5, BZ]);
-      doorButton(g, I, -10.4, 1.5, BZ-.19, PI, '침실로', HALL_FIRST[I]+1, [-8.5, BZ]);
+      doorButton(g, I, -10.4, 1.5, BZ+.19, 0, '욕실 들어가기', HALL_FIRST[I]+4, [-8.5, BZ]);
+      doorButton(g, I, -10.4, 1.5, BZ-.19, PI, '침실로', HALL_FIRST[I]+2, [-8.5, BZ]);
 
       /* ════════ 거실 (x WX~x1, z DZ~z1) ════════ */
       /* 격자 우물천장: 보 + 칸마다 가는 몰딩 */
@@ -146,7 +161,7 @@
       /* 서쪽 벽: 호두나무 책장 + TV 장 + 낮은 장식장 */
       const sx = WX+.36;
       kShelf(g, B, sx, 0, -68.55, 2.8, 3.7, .42, 7, M.walnutDark, ['books','vases','books','cups'], PI/2);
-      kShelf(g, B, sx, 0, -62.3, 2.2, 3.7, .42, 7, M.walnutDark, ['vases','books','books','bottles'], PI/2);
+      kShelf(g, B, sx, 0, -63.0, 1.0, 3.7, .42, 7, M.walnutDark, ['vases','books','books','bottles'], PI/2);
       B.add(texBox(.12,3.7,3.8,1), M.walnutDark, WX+.12,1.85,-65.4);
       B.box(.05,1.1,1.9, M.black, WX+.2,1.9,-65.4); B.box(.02,1.0,1.8, X.ceramicBlack, WX+.23,1.9,-65.4);
       B.add(texBox(.5,.6,3.4,1), M.walnutDark, WX+.35,.3,-65.4); B.box(.51,.025,3.4, M.brass, WX+.35,.61,-65.4);

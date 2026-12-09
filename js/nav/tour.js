@@ -47,21 +47,30 @@ const Tour = {
     else { this.scan = null; Look.yaw = S.y0; Look.pitch = S.p0; return; }
     Look.yaw = S.y0 + ang; Look.pitch = lerp(S.p0, 0, .6);
   },
-  /* 스크롤 입력을 게이지에 쌓고, 가득 차면 한 칸 이동 */
+  /* 스크롤로 갈 수 있는 곳: 전시관 입구 지점들뿐이다. (쇼룸 안의 방·관람 지점은 눌러서만 간다)
+     dir>0: 다음 전시관 입구 / dir<0: 지금 전시관 안쪽이면 이 전시관 입구, 입구면 이전 전시관(또는 로비) */
+  target(dir){
+    const s = STOPS[this.at], h = s.hall;
+    if (dir > 0) return h < 4 ? HALL_FIRST[h+1] : null;
+    if (h === 0) return null;
+    return s.j > 0 ? HALL_FIRST[h] : HALL_FIRST[h-1];
+  },
   scroll(amount){
     if (this.trip || Modal.isOpen) return;
     if (STATE.intro < 4.9){ STATE.hurry = true; return; }
     this.stopScan();
-    if ((amount > 0 && this.at === LAST && this.charge >= 0) || (amount < 0 && this.at === 0 && this.charge <= 0)){ this.charge = 0; return; }
+    const dir = Math.sign(amount), tgt = this.target(dir);
+    if (tgt === null){ this.charge = 0; return; }
     if (Meet.on) Meet.set(false);
-    this.charge = clamp(this.charge + amount, this.at === 0 ? 0 : -1, this.at === LAST ? 0 : 1); this.idle = 0;
-    if (Math.abs(this.charge) > .999) this.go(this.at + Math.sign(this.charge));
+    const lo = this.target(-1) === null ? 0 : -1, hi = this.target(1) === null ? 0 : 1;
+    this.charge = clamp(this.charge + amount, lo, hi); this.idle = 0;
+    if (Math.abs(this.charge) > .999) this.go(this.target(Math.sign(this.charge)));
   },
   key(e){
     if (this.scan && e.key !== 'Shift') this.stopScan();
     const step = { ArrowDown:.34, PageDown:.34, ' ':.34, ArrowUp:-.34, PageUp:-.34 }[e.key];
     if (step){ e.preventDefault(); if (!e.repeat) this.scroll(step); }
-    else if (e.key === 'Home' || e.key === 'End'){ e.preventDefault(); this.go(e.key === 'Home' ? 0 : LAST); }
+    else if (e.key === 'Home' || e.key === 'End'){ e.preventDefault(); this.go(e.key === 'Home' ? 0 : HALL_FIRST[4]); }
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !this.trip){ e.preventDefault(); Look.turn(e.key === 'ArrowLeft' ? .17 : -.17, 0); }
   },
   update(dt, held){

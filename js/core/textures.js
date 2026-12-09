@@ -278,3 +278,17 @@ function damaskCanvas(bg='#2b2125', fg='196,160,104'){
     for (const [a,b] of [[0,0],[256,256]]){ x.beginPath(); x.moveTo(a,b+256); x.lineTo(a+256,b); x.lineTo(a+512,b+256); x.lineTo(a+256,b+512); x.closePath(); x.stroke(); }
   });
 }
+/* 추상화 액자용 그림: 따뜻한 갈색·금·크림 색면과 붓질 (idx 로 네 가지) */
+function abstractCanvas(idx=0){
+  const pal = [['#3a2a22','#b08a55','#e8d9bd','#7a5a3c'],['#e9dcc3','#8a6a48','#2f2a28','#c9a56a'],['#4b3a2e','#d8c3a0','#9c7a52','#241d1a'],['#c8b08a','#5a4332','#efe4cf','#a38455']][idx%4];
+  return canvas(512,384,(x,w,h)=>{
+    x.fillStyle = pal[0]; x.fillRect(0,0,w,h);
+    const g2 = x.createLinearGradient(0,0,w,h); g2.addColorStop(0,pal[1]+'cc'); g2.addColorStop(1,pal[2]+'00'); x.fillStyle = g2; x.fillRect(0,0,w,h);
+    seed = 11+idx*13;
+    for (let i=0;i<9;i++){ x.globalAlpha = rnd(.25,.7); x.fillStyle = pal[(i+1)%4]; x.beginPath(); x.ellipse(rnd(w),rnd(h),rnd(40,170),rnd(30,120),rnd(PI),0,TAU); x.fill(); }
+    x.globalAlpha = 1;
+    for (let i=0;i<5;i++){ x.strokeStyle = pal[(i+2)%4]; x.lineWidth = rnd(3,14); x.lineCap = 'round'; x.globalAlpha = rnd(.4,.85); x.beginPath(); x.moveTo(rnd(w),rnd(h)); x.bezierCurveTo(rnd(w),rnd(h),rnd(w),rnd(h),rnd(w),rnd(h)); x.stroke(); }
+    x.globalAlpha = 1; x.strokeStyle = 'rgba(214,176,108,.9)'; x.lineWidth = 2.5; x.beginPath(); x.arc(w*(.3+.4*((idx*37)%10)/10),h*.45,h*.28,PI*.15,PI*1.4); x.stroke();
+    for (let i=0;i<w*h/500;i++){ x.fillStyle = `rgba(255,240,215,${rnd(.02,.06)})`; x.fillRect(rnd(w),rnd(h),2,2); }
+  });
+}
