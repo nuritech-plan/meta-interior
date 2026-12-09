@@ -203,8 +203,23 @@
       /* ── 위스키 바 (동쪽 벽 창가 쪽): 병 진열장 + 가죽 상판 카운터 + 스툴 + 유리잔 걸이 ── */
       const wz0 = -58.4, wz1 = -54.9, wzc = (wz0+wz1)/2, wl = wz1-wz0;
       B.add(texBox(.58,.95,wl+.2,1), M.walnutDark, x1-.31,.475,wzc); B.add(texBox(.66,.05,wl+.26,1), M.marbleDark, x1-.31,.975,wzc); B.box(.68,.012,wl+.28, M.gold, x1-.31,.95,wzc);
-      kShelf(g, B, x1-.2, 1.1, wzc, wl+.1, 2.5, .4, 4, M.walnutDark, ['bottles','bottles','cups','bottles'], -PI/2);
+      /* 병 진열장: 위스키·와인·리큐어 병을 칸마다 가득 세워 둔다 */
+      { const amber = std({ color:'#9a4c14', roughness:.18, metalness:.05 }), dark = std({ color:'#10200f', roughness:.15, metalness:.1 }), burg = std({ color:'#2c0a12', roughness:.15, metalness:.1 }), honey = std({ color:'#c98a2a', roughness:.2, metalness:.05 });
+        const bz0 = wz0-.05, bz1 = wz1+.05, bn = Math.floor((bz1-bz0)/.105);
+        for (const y of [1.1,1.5,1.9,2.3,2.7]){ B.box(.4,.03,bz1-bz0, M.walnutDark, x1-.2,y,wzc); if (y < 2.7) B.box(.02,.02,bz1-bz0-.1, M.warm, x1-.36,y+.37,wzc); }
+        for (const zz of [bz0,bz1]) B.box(.4,1.62,.03, M.walnutDark, x1-.2,1.91,zz); B.box(.02,1.6,bz1-bz0, M.blackMetal, x1-.015,1.91,wzc);
+        [1.1,1.5,1.9,2.3].forEach((y0,lv) => { for (let r=0;r<2;r++) for (let i=0;i<bn;i++){
+          const z = bz0+.07+i*.105 + (r ? .05 : 0), x = x1-.3+r*.15, t = (i*3+lv*5+r*2)%7, kind = lv === 0 ? (t < 5 ? 0 : 2) : lv === 1 ? (t < 5 ? 1 : 0) : lv === 2 ? (t < 3 ? 2 : t < 5 ? 3 : 1) : (t < 4 ? 0 : t < 6 ? 4 : 1), yb = y0+.015;
+          if (z > bz1-.04) continue;
+          if (kind === 0){ put(B, cyl(.042,.042,.22,12), (i+lv)%3 ? amber : honey, x,yb+.11,z); put(B, cyl(.016,.02,.07,10), (i+lv)%3 ? amber : honey, x,yb+.255,z); put(B, cyl(.02,.02,.025,10), M.blackMetal, x,yb+.3,z); put(B, cyl(.0425,.0425,.08,12), X.paper, x,yb+.1,z); }
+          else if (kind === 1){ const m = (i+r)%2 ? dark : burg; put(B, cyl(.036,.036,.2,12), m, x,yb+.1,z); put(B, cyl(.011,.02,.1,8), m, x,yb+.25,z); put(B, cyl(.015,.015,.04,8), M.gold, x,yb+.32,z); put(B, cyl(.0365,.0365,.06,12), X.paper, x,yb+.09,z); }
+          else if (kind === 2){ put(B, cyl(.04,.04,.24,12), M.glass, x,yb+.12,z); put(B, cyl(.034,.034,.17,12), [X.leatherCream,X.lacquerGreen,X.velvetNavy][(i+r)%3], x,yb+.1,z); put(B, cyl(.018,.04,.06,10), M.glass, x,yb+.27,z); put(B, cyl(.02,.02,.03,8), M.chrome, x,yb+.31,z); }
+          else if (kind === 3){ put(B, cyl(.038,.038,.3,12), (i%2) ? X.lacquerGreen : X.velvetNavy, x,yb+.15,z); put(B, cyl(.012,.02,.08,8), X.lacquerGreen, x,yb+.34,z); put(B, cyl(.0385,.0385,.07,12), X.paper, x,yb+.14,z); }
+          else { put(B, sph(.075,1,1.1,1,12), M.glass, x,yb+.09,z); put(B, cyl(.02,.03,.1,10), M.glass, x,yb+.22,z); put(B, sph(.022,1,1,1,8), M.gold, x,yb+.29,z); put(B, sph(.06,1,.8,1,10), honey, x,yb+.075,z); i++; }
+        } });
+      }
       B.box(.03,2.5,wl, M.warm, x1-.04,2.35,wzc); wash(g, x1-.5,2.4,wzc, wl+1,3.2, -PI/2, '#ffb35c', .3);
+      const amber2 = std({ color:'#9a4c14', roughness:.18, metalness:.05 });
       B.add(texBox(.7,.9,wl,1), M.walnutDark, 1.95,.45,wzc); for (let z=wz0+.12; z<wz1; z+=.2) B.box(.04,.82,.04, M.walnut, 1.58,.45,z);
       B.add(texBox(.8,.06,wl+.1,1), X.leather, 1.93,1.0,wzc); B.box(.84,.015,wl+.14, M.gold, 1.93,.97,wzc);
       B.box(.04,.04,wl, M.brass, 1.5,.2,wzc); for (const z of [wz0+.1,wz1-.1]) B.box(.04,.2,.04, M.brass, 1.5,.12,z);
@@ -213,6 +228,16 @@
       put(B, cyl(.1,.1,.25,14), M.glass, 1.95,1.15,wzc-.4); put(B, cyl(.08,.1,.18,14), X.lacquerGreen, 1.95,1.12,wzc+.5); put(B, cyl(.12,.12,.2,14), M.chrome, 1.95,1.15,wzc+.05); put(B, cyl(.03,.03,.12,8), M.gold, 1.95,1.31,wzc+.05);
       B.box(.04,.04,wl, M.gold, 2.0,2.55,wzc); for (const z of [wz0+.1,wz1-.1]) B.box(.02,.7,.02, M.gold, 2.0,2.9,z);
       for (let k=0;k<12;k++){ const z = wz0+.2+k*(wl-.4)/11; put(B, cyl(.004,.004,.1,4), M.gold, 2.0,2.45,z); put(B, cyl(.035,.01,.1,10), M.glass, 2.0,2.36,z); }
+      /* 잔: 와인잔·위스키 텀블러·디캔터를 카운터마다 줄지어 놓는다 */
+      const wineGlass = (x,y,z) => { put(B, cyl(.032,.032,.004,12), M.glass, x,y+.002,z); put(B, cyl(.004,.004,.09,6), M.glass, x,y+.05,z); put(B, sph(.04,1,1.25,1,10), M.glass, x,y+.14,z); };
+      const tumbler = (x,y,z,full) => { put(B, cyl(.034,.03,.085,12), M.glass, x,y+.043,z); if (full) put(B, cyl(.028,.026,.04,12), honeyGlass, x,y+.025,z); };
+      const decanter = (x,y,z) => { put(B, sph(.09,1,.85,1,14), M.glass, x,y+.08,z); put(B, cyl(.02,.03,.16,10), M.glass, x,y+.22,z); put(B, sph(.026,1,1,1,8), M.gold, x,y+.32,z); put(B, sph(.075,1,.6,1,12), honeyGlass, x,y+.06,z); };
+      const honeyGlass = std({ color:'#c98a2a', roughness:.2, metalness:.05 });
+      for (let k=0;k<8;k++){ wineGlass(x1-.42, 1.0, wz0+.25+k*.1); tumbler(x1-.5, 1.0, wz0+.28+k*.1, k%3 === 0); }
+      for (let k=0;k<5;k++) { wineGlass(x1-.24, 1.0, wz0+1.5+k*.11); tumbler(x1-.24, 1.0, wz0+2.2+k*.1, k%2); }
+      decanter(x1-.45,1.0,wz1-.55); decanter(x1-.45,1.0,wz1-.9); put(B, cyl(.11,.09,.2,14), M.chrome, x1-.4,1.1,wz1-.25); put(B, cyl(.1,.1,.02,14), M.warm, x1-.4,1.2,wz1-.25);
+      for (let k=0;k<4;k++){ const z = wz0+.45+k*.85+.42; tumbler(1.8,1.03,z,1); tumbler(1.9,1.03,z+.12,0); wineGlass(2.05,1.03,z-.1); wineGlass(2.05,1.03,z+.05); }
+      decanter(1.95,1.03,wz0+.1+.15); put(B, cyl(.035,.03,.28,12), amber2, 1.65,1.17,wz1-.3); put(B, cyl(.014,.018,.07,8), amber2, 1.65,1.34,wz1-.3);
       kPendant(g, B, 2.0, 2.3, wz0+.6, h, 'cone', .17); kPendant(g, B, 2.0, 2.3, wzc, h, 'cone', .17); kPendant(g, B, 2.0, 2.3, wz1-.6, h, 'cone', .17);
       pool(g, 1.9,wzc, 2.6,wl+.8, '#ffb35c', .34);
       /* 다이닝 뒤 바(back bar): 호두나무 진열장 + 대리석 상판 */
@@ -418,10 +443,54 @@
 
       /* ════════ 드레싱룸 (x WX~x1, z z0~DZ) ════════ */
       B.add(texBox(10.7,.014,5.8,1.8), X.carpetGrey, -1.65,.009,-73.1);
-      for (const [x,w] of [[-3.8,3.0],[-0.6,3.0]]){ B.add(texBox(w,3.2,.55,2), M.walnutDark, x,1.6,z0+.3); B.box(w-.1,.02,.02, M.warm, x,3.1,z0+.58); for (let k=1;k<4;k++) B.box(.012,3.1,.02, M.brass, x-w/2+k*w/4,1.6,z0+.59); wash(g, x,1.6,z0+.7, w,3.4, 0, '#ffe3bf', .2); }
-      put(B, bxg(1.8,.85,.9), M.walnut, -2.2,.43,-73.0); put(B, bxg(1.9,.05,1.0), M.marbleWhite, -2.2,.88,-73.0);
+      /* 시스템 행거: 북쪽·서쪽 벽을 따라 개방형 행거 + 선반, 시야를 가리는 가구는 두지 않는다 */
+      const ZR = z0+.38, fabric = [X.velvetWine,X.velvetNavy,X.velvetGreen,X.leatherBlack,X.leatherCream,X.tweed,X.tweedDark,X.boucle,X.velvetSand,X.linen,X.lacquerWhite,X.velvetMustard,X.brownLinen,X.leather];
+      const fab = n => fabric[((n*5+3)%fabric.length+fabric.length)%fabric.length];
+      const garment = (kind, x, ry, z, yaw, n) => {
+        const L = frameOf(B, x, z, yaw), m = fab(n), m2 = fab(n+4), top = ry-.1;
+        L(cyl(.004,.004,.1,4), M.brass, 0,ry-.03,0); L(bxg(.44,.012,.012), M.brass, 0,ry-.09,0);
+        if (kind === 'coat'){ const len = 1.0+(n%3)*.06; L(bxg(.5,len,.1), m, 0,top-len/2,0); for (const s of [-1,1]) L(bxg(.11,len*.8,.09), m, s*.3,top-len*.42,0, 0,0,s*.06); L(bxg(.22,.2,.11), m2, 0,top-.12,.005); }
+        else if (kind === 'jacket'){ L(bxg(.46,.72,.08), m, 0,top-.36,0); for (const s of [-1,1]) L(bxg(.1,.6,.07), m, s*.28,top-.32,0, 0,0,s*.05); L(bxg(.16,.3,.09), m2, 0,top-.2,.005); }
+        else if (kind === 'shirt'){ L(bxg(.4,.62,.05), m, 0,top-.31,0); for (const s of [-1,1]) L(bxg(.1,.3,.05), m, s*.24,top-.16,0, 0,0,s*.4); }
+        else if (kind === 'robe'){ L(bxg(.46,1.15,.1), m, 0,top-.58,0); for (const s of [-1,1]) L(bxg(.12,.8,.09), m, s*.28,top-.45,0, 0,0,s*.08); L(bxg(.47,.05,.105), X.linen, 0,top-.5,0); L(bxg(.2,.5,.11), m2, 0,top-.3,.005); }
+        else { const len = kind === 'gown' ? 1.45 : 1.15+(n%3)*.07, r1 = kind === 'gown' ? .17 : .15, r2 = kind === 'gown' ? .38 : .3;
+          L(bxg(.3,.4,.07), m, 0,top-.2,0); put(B, cyl(r1,r2,len-.4,16), m, x,top-.4-(len-.4)/2,z, yaw, 0,0,0, 1,1,.3); if (kind === 'gown') L(bxg(.32,.04,.075), M.gold, 0,top-.4,0); }
+      };
+      const railX = (xa,xb,y) => { put(B, cyl(.014,.014,xb-xa,8), M.brass, (xa+xb)/2,y,ZR, 0,0,0,PI/2); for (const xx of [xa,xb]) B.box(.03,.05,.3, M.brass, xx,y,z0+.2); };
+      const railZ = (za,zb,y,xx) => { put(B, cyl(.014,.014,zb-za,8), M.brass, xx,y,(za+zb)/2, 0,PI/2); for (const zz of [za,zb]) B.box(.3,.05,.03, M.brass, WX+.2,y,zz); };
+      B.add(texBox(10.55,3.4,.04,2), X.brownLinenDark, -1.65,1.8,z0+.04); B.add(texBox(.04,3.4,5.7,2), X.brownLinenDark, WX+.12,1.8,-73.0);
+      for (const xx of [-6.8,-4.3,-1.7,.0,2.2,3.6]) B.box(.04,3.3,.05, M.brass, xx,1.7,z0+.1);
+      B.box(10.5,.02,.04, M.warm, -1.65,3.28,z0+.1); B.box(.04,.02,5.6, M.warm, WX+.1,3.28,-73.0);
+      const shoeShelf = (xa,xb,y,zz,rot) => { B.box(xb-xa,.03,.4, M.walnut, (xa+xb)/2,y,zz); const nS = Math.floor((xb-xa)/.26); for (let k=0;k<nS;k++){ const x = xa+.18+k*.26; put(B, sph(.075,1.7,.55,1,8), [X.leatherBlack,X.leatherCream,X.leather,X.velvetWine,X.ceramicBlack][k%5], x,y+.05,zz+.02, 0.2*((k%3)-1)); put(B, cyl(.012,.012,.08,6), M.brass, x+.1,y+.045,zz-.05); } };
+      const stack = (x,y,z,n,m) => { for (let q=0;q<n;q++) B.box(.34,.05,.3, fab(m+q), x,y+.03+q*.055,z, 0); };
+      const bag = (x,y,z,m) => { B.box(.3,.22,.14, m, x,y+.12,z); put(B, new THREE.TorusGeometry(.08,.01,6,14,PI), M.gold, x,y+.23,z, 0,0,0,0); };
+      /* S1: 긴 옷 (가운·코트·드레스) */
+      railX(-6.75,-4.35,1.95); ['gown','coat','dress','coat','dress','gown','coat'].forEach((k,n) => garment(k, -6.55+n*.34, 1.95, ZR, .5*(n%2 ? -1 : 1)+.2, n));
+      shoeShelf(-6.75,-4.35,.2,z0+.3); for (const y of [2.4,2.85]){ B.box(2.4,.03,.4, M.walnut, -5.55,y,z0+.3); for (let k=0;k<4;k++){ if (y < 2.5) put(B, cyl(.15,.15,.18,16), [X.lacquerWhite,X.leatherCream,X.leatherBlack,X.velvetWine][k], -6.4+k*.55,y+.1,z0+.3); else bag(-6.4+k*.55,y,z0+.3,[X.leatherBlack,X.leatherOrange,X.leatherCream,X.leather][k]); } }
+      /* S2: 위는 재킷, 아래는 셔츠 */
+      railX(-4.25,-1.75,2.0); railX(-4.25,-1.75,1.0);
+      for (let n=0;n<7;n++){ garment(n%3 === 1 ? 'coat' : 'jacket', -4.05+n*.34, 2.0, ZR, .5*(n%2 ? -1 : 1)+.2, n+3); garment('shirt', -4.05+n*.34, 1.0, ZR, .5*(n%2 ? 1 : -1)-.2, n+7); }
+      B.box(2.4,.03,.4, M.walnut, -3.0,2.5,z0+.3); for (let k=0;k<4;k++) stack(-3.95+k*.62,2.53,z0+.3,2+k%3,k*2); shoeShelf(-4.25,-1.75,.2,z0+.3);
+      /* S3: 선반 (니트, 가방, 상자) */
+      [.3,.75,1.2,1.65,2.1,2.55].forEach((y,lv) => { B.box(1.6,.03,.4, M.walnut, -.85,y,z0+.3); for (let k=0;k<3;k++){ const x = -1.4+k*.55; if ((lv+k)%3 === 0) bag(x,y+.015,z0+.3,[X.leatherBlack,X.leatherOrange,X.leatherCream][(lv+k)%3]); else if ((lv+k)%3 === 1) stack(x,y+.015,z0+.3,3+(lv%3),lv*3+k); else { put(B, cyl(.16,.16,.2,16), fab(lv+k), x,y+.12,z0+.3); put(B, cyl(.165,.165,.02,16), M.gold, x,y+.23,z0+.3); } } });
+      /* S4: 가운과 드레스 */
+      railX(.05,2.15,1.95); ['robe','dress','robe','gown','coat','robe'].forEach((k,n) => garment(k, .25+n*.34, 1.95, ZR, .5*(n%2 ? -1 : 1)+.2, n+9));
+      shoeShelf(.05,2.15,.2,z0+.3); B.box(2.1,.03,.4, M.walnut, 1.1,2.4,z0+.3); for (let k=0;k<4;k++) put(B, cyl(.15,.15,.18,16), fab(k+5), .4+k*.5,2.5,z0+.3);
+      /* 스타일러 둘 (구석) */
+      for (const cx of [2.62,3.28]){ const zc = z0+.4;
+        B.box(.62,.12,.6, M.blackMetal, cx,.06,zc); B.box(.03,1.9,.6, X.lacquerWhite, cx-.295,1.07,zc); B.box(.03,1.9,.6, X.lacquerWhite, cx+.295,1.07,zc); B.box(.62,.04,.6, X.lacquerWhite, cx,2.02,zc);
+        B.box(.56,1.68,.03, X.lacquerWhite, cx,1.0,z0+.1); B.box(.54,1.6,.02, M.warm, cx,1.0,z0+.12); B.box(.56,1.62,.012, M.glass, cx,1.0,zc+.3);
+        B.box(.56,.26,.02, M.blackMetal, cx,1.9,zc+.3); for (let q=0;q<3;q++) B.box(.04,.016,.012, M.warm, cx-.14+q*.14,1.92,zc+.312); B.box(.2,.014,.012, X.paper, cx,1.86,zc+.312);
+        put(B, cyl(.01,.01,.5,6), M.chrome, cx,1.72,zc, 0,0,0,PI/2); garment('shirt', cx-.12,1.72,zc,PI/2,2+(cx > 3 ? 1 : 0)); garment('jacket', cx+.12,1.72,zc,PI/2,5+(cx > 3 ? 2 : 0));
+        put(B, bxg(.02,.2,.4), X.linen, cx,.4,zc); halo(g, cx,1.0,zc+.4, 1.1, '#ffe8c8', .2); }
+      label(g, .5,.09, (c2,Wd,H)=>text(c2,'STYLER',Wd/2,H/2,H*.7,'#cfc6b4',{f:F_EN,sp:H*.2}), 2.62,1.9-.0,z0+.4+.312+.002, 0, 512); label(g, .5,.09, (c2,Wd,H)=>text(c2,'STYLER',Wd/2,H/2,H*.7,'#cfc6b4',{f:F_EN,sp:H*.2}), 3.28,1.84,z0+.4+.312+.002, 0, 512);
+      /* 서쪽 벽 행거 */
+      railZ(-75.3,-71.2,1.95,WX+.5); for (let n=0;n<12;n++) garment(['coat','dress','robe','jacket','gown','coat'][n%6], WX+.5, 1.95, -75.0+n*.34, PI/2+.5*(n%2 ? -1 : 1)*-.4, n+13);
+      B.box(.4,.03,4.2, M.walnut, WX+.4,.2,-73.2); for (let k=0;k<11;k++) put(B, sph(.075,1.7,.55,1,8), [X.leatherBlack,X.leatherCream,X.leather][k%3], WX+.4,.25,-75.0+k*.38, PI/2);
+      B.add(roundedSlab(1.5,.7,.4,.15,.04), X.velvetSand, -2.0,.2,-73.3, -PI/2);
+      for (const cx of [-5.5,-3.0,.2,1.8]) wash(g, cx,1.7,z0+.8, 2.8,3.0, 0, '#ffe3bf', .22); wash(g, WX+.8,1.7,-73.0, 5.6,3.0, PI/2, '#ffe3bf', .22);
       B.add(texBox(.04,2.4,1.6,1), X.mirror, x1-.06,1.5,-73.0);
-      kArmchair(B, 2.0,-73.0, facing(2.0,-73.0,-2,-73), X.velvetWine); pool(g, -2.2,-73.0, 4.6,3.6, '#ffe3bf', .3); kPendant(g, B, -2.2, h-1.6, -73.0, h, 'ring', .5);
+      pool(g, -2.2,-73.0, 4.6,3.6, '#ffe3bf', .3); kPendant(g, B, -2.2, h-1.6, -73.0, h, 'ring', .5);
       kArt(g, I, 2, 1.6, 2.2, DZ-.12, PI, 1.2, .8);
       B.flush(g);
     }

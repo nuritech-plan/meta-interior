@@ -19,11 +19,11 @@
     { nm:'차콜',     wall:X.tweedDark,    rug:X.carpetGrey,     sofa:X.leatherBlack, acc:X.leatherOrange, glow:'#ffe0c8' }
   ];
   /* 관람 지점: 방·대기실마다 하나. 복도를 따라 동쪽에서 서쪽 순서로 (대기실은 복도 북쪽 가까이에서 북쪽을, 방은 남쪽 가까이에서 남쪽을 본다) */
-  const spots = pods.map((c,k) => ({ x:c, name:'대기실 '+(k+1)+' · '+themes[k].nm, cam:[c, CZ-.8, 0] }))
+  const spots = pods.map((c,k) => ({ x:c, name:'대기실 '+(k+1)+' · '+themes[k].nm, cam:[c, CZ-.8, 0], dim:.4 }))
     .concat(rooms.map(r => ({ x:r.c, name:r.n, cam:[r.c, CZ+.4, 180] }))).sort((p,q) => q.x - p.x);
   HALLS[I] = {
     en:'PRIVATE SKIN SPA', name:'VIP 피부과 쇼룸',
-    stops:[ { name:'피부과 로비', cam:[2.5, dz, 90] }, ...spots.map(p => ({ name:p.name, cam:p.cam })) ],
+    stops:[ { name:'피부과 로비', cam:[2.5, dz, 90] }, ...spots.map(p => ({ name:p.name, cam:p.cam, dim:p.dim })) ],
     /* 정차 지점 사이 직행 길: 로비에서는 가림벽을 돌아 복도로, 그다음은 복도(z -33.6)를 따라 걷는다 */
     direct(j,k){
       if (j >= k) return null;
@@ -41,15 +41,14 @@
       /* ── 벽 ── */
       partition(B, X.suede, [LX,ZN],[LX,LS], { t:.2, h, open:[{ c:CZ, w:2.6, h:3.3 }], frame:M.brass });                               // 로비 서쪽 벽 (복도 입구)
       partition(B, X.suede, [LX,LS],[x1,LS], { t:.2, h });                                                                            // 로비 남쪽 벽
-      partition(B, X.suede, [x0,ZN],[x1,ZN], { t:.2, h, open:pods.map(c => ({ c, w:2.6, h:2.8 })), frame:M.brass });                  // 복도 북쪽 = 1인 대기실 입구 (로비 북쪽 벽과 이어짐)
-      partition(B, X.suede, [x0,ZS],[LX,ZS], { t:.2, h, open:rooms.map(r => ({ c:r.c, w:2.6, h:2.8 })), frame:M.brass });             // 복도 남쪽 = 방 문
+      partition(B, X.suede, [x0,ZN],[x1,ZN], { t:.2, h, open:pods.map(c => ({ c, w:2.6, h:h-.05 })), frame:M.brass });                  // 복도 북쪽 = 1인 대기실 입구 (로비 북쪽 벽과 이어짐)
+      partition(B, X.suede, [x0,ZS],[LX,ZS], { t:.2, h, open:rooms.map(r => ({ c:r.c, w:2.6, h:h-.05 })), frame:M.brass });             // 복도 남쪽 = 방 문
       partition(B, X.suede, [x0,RB],[LX,RB], { t:.2, h });                                                                            // 방 뒷벽
       partition(B, X.suede, [LX,SCR],[-.2,SCR], { t:.2, h });                                                                         // 가림벽: 입구에서 복도 입구가 안 보인다
       for (let i=1;i<=3;i++) partition(B, X.suede, [E[i],ZS],[E[i],RB], { t:.16, h });
       for (let i=1;i<=5;i++) partition(B, X.suede, [PE[i],z0],[PE[i],ZN], { t:.16, h });
       B.box(.08,h,.32, M.brass, -.2,h/2,SCR);
-      for (const r of rooms){ B.box(2.8,.02,.3, M.warm, r.c, 2.86, ZS+.1); label(g, 1.6,.26, (c2,Wd,H)=>text(c2,r.n,Wd/2,H/2,H*.55,'#ecd9ae',{sp:H*.15}), r.c, 3.4, ZS-.115, PI); }
-      pods.forEach((c,k) => label(g, 1.9,.24, (c2,Wd,H)=>text(c2,'대기실 '+(k+1)+' · '+themes[k].nm,Wd/2,H/2,H*.5,'#ecd9ae',{sp:H*.1}), c, 3.35, ZN+.115, 0));
+      for (const r of rooms) label(g, 1.2,.22, (c2,Wd,H)=>text(c2,r.n,Wd/2,H/2,H*.55,'#ecd9ae',{sp:H*.12}), r.c+1.9, 1.7, ZS-.115, PI);   // 문 옆 이름판
       /* 조명 */
       for (let x=-29; x<-4.5; x+=2.4) downlight(g, B, x, CZ, h, '#ffd9a8', .3, .6);
       for (const x of [-2.6,-.4,1.8]) for (let z=-33.5; z<-22; z+=2.8) downlight(g, B, x, z, h, '#ffd9a8', .3, .65);

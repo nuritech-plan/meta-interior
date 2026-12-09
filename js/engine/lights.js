@@ -4,7 +4,7 @@
 const MOOD = [
   null,
   { exp:1.12, hemi:.62, c:['#ffb868','#ffc582','#ffb060','#ffd09a'], k:[15,9,9,7] },        // 카페: 낮고 따뜻하게
-  { exp:1.0,  hemi:1.0,  c:['#fff2e0','#ffffff','#fff0dc','#f5f1ea'], k:[14,8,8,6] },        // 피부과: 밝고 깨끗하게
+  { exp:1.0,  hemi:.5,  c:['#ffc890','#ffd2a0','#ffbf88','#ffd9b0'], k:[7,5,5,4] },            // 피부과: 어둡고 따뜻한 스파 조명
   { exp:1.1,  hemi:.58, c:['#ffb070','#ffc98a','#ffa860','#ffd8aa'], k:[16,9,9,7] },        // 레스토랑: 와인빛 촛불
   { exp:1.02, hemi:.85, c:['#ffe2bc','#fff0dc','#ffd9a8','#fff6ea'], k:[14,8,8,6] }         // 스위트: 은은하고 넉넉하게
 ];
@@ -12,7 +12,9 @@ const LOBBY_LIGHT = { exp:.98, hemi:1.05, spot:30, l:[[-1,6.4,1.5,'#fff0dc',60,2
 function stopLight(st){
   if (st.hall === 0) return LOBBY_LIGHT;
   const m = MOOD[st.hall], [x,z,yawDeg] = st.cam, yaw = yawDeg*DEG, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), at = (f,r,y,n) => [x+fx*f+rx*r, y, z+fz*f+rz*r, m.c[n], m.k[n], n ? 9 : 12];
-  return { exp:m.exp, hemi:m.hemi, spot:0, l:[at(2.6,0,2.7,0), at(6,3.4,2.5,1), at(6,-3.4,2.5,2), at(9,0,2.3,3)] };
+  const d = st.dim || 1;                                                                // 벽 가까이에서 보는 지점은 빛을 줄인다
+  const l = [at(2.6,0,2.7,0), at(6,3.4,2.5,1), at(6,-3.4,2.5,2), at(9,0,2.3,3)]; l.forEach(q => q[4] *= d);
+  return { exp:m.exp, hemi:m.hemi*(d < 1 ? .85 : 1), spot:0, l };
 }
 const LIGHTS = STOPS.map(stopLight);
 const tmpC = [];

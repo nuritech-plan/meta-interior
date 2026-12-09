@@ -68,12 +68,25 @@
       for (const bx of [-6.9,-6.3]){ Lb(bxg(.28,.5,.34), DK, bx,1.2,0); Lb(cyl(.1,.09,.2,14), glass, bx,1.18,.2); Lb(cyl(.1,.1,.02,14), DK, bx,.98,.2); }
       Lb(bxg(1.0,.46,.4), DK, -4.2,1.15,0); Lb(bxg(.6,.1,.3), CH, -4.2,1.45,0); for (const sx of [-.2,.2]) Lb(cyl(.04,.035,.14,10), glass, -4.2+sx,.98,.12);
       for (let k=0;k<5;k++) Lb(cyl(.1,.09,.2,14), X.lacquerWhite, -8.9+k*.26,1.05,0);
-      kShelf(g, B, bxc-2.5, 1.5, z0+.25, 3.4, 1.7, .3, 3, W, ['cups','bottles','cups']);
-      kShelf(g, B, bxc+2.5, 1.5, z0+.25, 3.4, 1.7, .3, 3, W, ['bottles','cups','vases']);
+      kShelf(g, B, bxc-2.5, 1.75, z0+.25, 3.4, .8, .3, 2, W, ['cups','bottles']);
+      kShelf(g, B, bxc+2.5, 1.75, z0+.25, 3.4, .8, .3, 2, W, ['bottles','cups']);
       wash(g, bxc,1.9,z0+.3, 7.8,3.0, 0, '#ffb768', .3);
       for (let k=0;k<5;k++) kPendant(g, B, bx0+1+k*1.7, 2.3, bz+.1, h, 'dome', .17);
-      /* 메뉴판: 칠판 셋 */
-      for (const [mx,t] of [[-6.8,'COFFEE'],[-4.9,'ESPRESSO'],[-3.0,'SWEETS']]){ B.box(1.6,.9,.04, DK, mx,3.0,z0+.04); B.box(1.66,.06,.05, M.brass, mx,3.48,z0+.045); B.box(1.66,.06,.05, M.brass, mx,2.52,z0+.045); label(g, 1.5,.8, (c2,Wd,H)=>{ text(c2,t,Wd/2,H*.22,H*.18,'#efe6d0',{f:F_EN,w:500,sp:H*.04}); for (let k=0;k<4;k++){ text(c2,['Americano  4.0','Latte  5.0','Flat White  5.0','Mocha  5.5'][k],Wd*.3,H*.42+k*H*.15,H*.1,'#cfc6b4',{}); } }, mx,3.0,z0+.07, 0, 768); }
+      /* 디스플레이 메뉴판: 바 뒤 벽에 넷을 쭉 나란히 (낮춘 선반 위) */
+      const menus = [
+        ['COFFEE','커피',[['Espresso','3.5'],['Americano','4.0'],['Latte','5.0'],['Flat White','5.0'],['Cappuccino','5.0']]],
+        ['SPECIALTY','스페셜티',[['Pour Over','6.5'],['Cold Brew','5.5'],['Mocha','5.5'],['Affogato','6.0'],['Einspanner','6.5']]],
+        ['TEA & ADE','티 · 에이드',[['Earl Grey','5.0'],['Chamomile','5.0'],['Lemonade','5.5'],['Grapefruit Ade','6.0'],['Matcha Latte','6.0']]],
+        ['BAKERY','베이커리',[['Baguette','4.5'],['Croissant','4.0'],['Cheesecake','7.0'],['Tiramisu','7.0'],['Scone','3.5']]]
+      ];
+      menus.forEach(([ti,kr,items],i) => { const mx = bx0+1.05+i*2.0;
+        B.box(1.9,.98,.05, DK, mx,3.1,z0+.04); B.box(1.94,.02,.06, M.brass, mx,3.6,z0+.045); B.box(1.94,.02,.06, M.brass, mx,2.6,z0+.045);
+        label(g, 1.82,.9, (c2,Wd,H)=>{
+          const gr = c2.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#1d1710'); gr.addColorStop(1,'#0e0b08'); c2.fillStyle = gr; c2.fillRect(0,0,Wd,H);
+          c2.fillStyle = '#c99a4a'; c2.fillRect(Wd*.06,H*.2,Wd*.88,2);
+          text(c2,ti,Wd*.06,H*.1,H*.11,'#e9d3a0',{f:F_EN,w:500,sp:H*.012,align:'left'}); text(c2,kr,Wd*.94,H*.1,H*.085,'#b9a98a',{align:'right'});
+          items.forEach(([n,pr],k) => { const y = H*.32+k*H*.13; text(c2,n,Wd*.06,y,H*.078,'#efe6d0',{align:'left'}); text(c2,pr,Wd*.94,y,H*.078,'#e0b968',{f:F_EN,align:'right'}); c2.fillStyle = 'rgba(233,211,160,.16)'; c2.fillRect(Wd*.06,y+H*.05,Wd*.88,1); });
+        }, mx,3.1,z0+.075, 0, 768); });
 
       /* ══════ 앞 홀: 테이블 (바 앞, 통로 z=-11.3 양쪽) + 벽 쪽 벨벳 벤치 ══════ */
       const cafeTable = (x, z, n, start, top2=M.marbleDark) => { kTable(B, x, z, { r:.4, h:.74, top:top2, base:M.brass }); chairsAround(B, x, z, .78, n, { seat:X.velvetWine }, start); pool(g, x,z, 1.9,1.9, '#ffc68a', .26); kPendant(g, B, x, 2.1, z, h, 'cone', .2); };
