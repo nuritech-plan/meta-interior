@@ -101,13 +101,29 @@
       for (let k=0;k<9;k++){ const zz = iz-2.8+k*.7; put(B, cyl(.004,.004,.2,4), CH, -18.4,2.9,zz); put(B, cyl(.13+(k%3)*.02,.13+(k%3)*.02,.035,16), k%2 ? ST : DK, -18.4,2.8,zz); put(B, bxg(.2,.02,.03), DK, -18.4,2.8,zz+.2+(k%3)*.02); }
       pool(g, -19,kc, 9,12, '#f4f8ff', .2);
       kPlant(g, x0+.9,z0+.9, .8, 'ficus', X.potBlack); 
-      /* ── 북쪽: 와인 셀러 (유리 진열장) ── */
-      for (const wx of [-9.4,-5.9,-2.4]){ kShelf(g, B, wx, 0, z0+.2, 3.2, 3.1, .35, 8, M.walnutDark, ['bottles'], 0); wash(g, wx,1.6,z0+.45, 3.2,3.2, 0, '#ffb35c', .3); plane(g, 3.2,3.1, M.glass, wx,1.55,z0+.42); }
-      kArt(g, I, 0, 0.9, 2.0, z0+.1, 0, 1.1, .75);
-      /* ── 남쪽: 가죽 벤치와 황동 거울 ── */
-      B.add(texBox(10.4,.2,.6,1), X.leather, -4.4,.3,z1-.4); B.add(texBox(10.4,.6,.14,1), X.leather, -4.4,.7,z1-.2); B.box(10.4,.14,.56, M.walnutDark, -4.4,.07,z1-.4);
-      for (const mx of [-8.4,-4.4,-0.4]){ B.add(texBox(2.0,2.2,.05,1), X.mirror, mx,2.0,z1-.07); B.box(2.1,.05,.07, M.brass, mx,3.12,z1-.08); B.box(2.1,.05,.07, M.brass, mx,.88,z1-.08); B.box(.05,2.3,.07, M.brass, mx-1.02,2.0,z1-.08); B.box(.05,2.3,.07, M.brass, mx+1.02,2.0,z1-.08); }
-      kArt(g, I, 1, -6.4, 2.0, z1-.02, PI, 1.0, .7); kArt(g, I, 2, -2.4, 2.0, z1-.02, PI, 1.0, .7);
+      /* ── 북쪽 벽: 와인 셀러 — 누운 병이 마름모 칸에 가득 든 월넛 장 셋, 그 위에 큰 액자 ── */
+      const wineMats = [X.lacquerGreen, X.leatherBlack, X.velvetWine, X.lacquerGreen];
+      const wineUnit = (cx, w, pi) => {
+        const cz = z0+.3, W = M.walnutDark;
+        B.box(w,.12,.5, W, cx,.06,cz); B.box(w,.1,.5, W, cx,2.65,cz); B.box(w+.06,.04,.56, M.brass, cx,2.72,cz); B.box(w+.06,.04,.56, M.brass, cx,.13,cz);
+        for (const sx of [-1,1]) B.box(.06,2.7,.5, W, cx+sx*(w/2-.03),1.35,cz);
+        B.box(w-.1,2.6,.03, M.blackMetal, cx,1.35,z0+.035);
+        for (let r=0;r<8;r++){ const y = .3+r*.3; B.box(w-.1,.02,.46, W, cx,y-.15,cz);
+          const n = Math.round((w-.3)/.17) - (r%2);
+          for (let c=0;c<n;c++){ const x = cx-(n-1)*.085+c*.17; put(B, cyl(.05,.05,.38,10), wineMats[(c*3+r*5+pi)%4], x,y,z0+.27, 0, PI/2); put(B, cyl(.03,.03,.012,8), M.gold, x,y,z0+.466, 0, PI/2); } }
+        plane(g, w-.1,2.6, M.glass, cx,1.35,z0+.52); wash(g, cx,1.5,z0+.6, w,3.0, 0, '#ffb35c', .3);
+        B.box(1.0,.03,.08, M.brass, cx,3.0,z0+.2); kPaint(g, cx, 3.45, z0+.09, 0, 2.1, .9, pi+1);
+      };
+      [-9.4,-5.9,-2.4].forEach((wx,i) => wineUnit(wx, 3.3, i*2));
+      kArt(g, I, 0, 1.2, 2.3, z0+.1, 0, 1.4, 1.0);
+      /* ── 남쪽 벽: 유리문 진열장 둘 + 가운데 사이드보드와 갤러리 액자 ── */
+      for (const vx of [-9.6,-.6]){ kShelf(g, B, vx, 0, z1-.2, 2.2, 2.7, .38, 4, M.walnutDark, ['cups','vases','bottles','cups'], PI); plane(g, 2.2,2.7, M.glass, vx,1.35,z1-.42, 0, PI); wash(g, vx,1.6,z1-.45, 2.2,2.8, PI, '#ffb35c', .3); B.box(2.3,.04,.44, M.brass, vx,2.74,z1-.2); }
+      B.add(texBox(5.6,.85,.5,1), M.walnutDark, -5.1,.425,z1-.3); B.add(texBox(5.7,.05,.56,1), M.marbleWhite, -5.1,.875,z1-.3); B.box(5.4,.02,.02, M.warm, -5.1,.12,z1-.56);
+      kTableLamp(g, B, -7.6,.9,z1-.3); kTableLamp(g, B, -2.6,.9,z1-.3);
+      for (const dx of [-1.0,0,1.1]){ put(B, cyl(.07,.1,.26,14), M.glass, -5.1+dx,1.03,z1-.3); put(B, cyl(.04,.04,.14,10), X.velvetWine, -5.1+dx,.97,z1-.3); put(B, sph(.03,1,1,1,8), M.brass, -5.1+dx,1.2,z1-.3); }
+      for (const [fx,i] of [[-7.3,1],[-2.9,3]]){ kPaint(g, fx, 2.35, z1-.09, PI, 1.5, 1.1, i); B.box(.8,.03,.08, M.brass, fx,3.0,z1-.17); halo(g, fx,2.95,z1-.3, .9, '#ffd8a0', .22); }
+      kArt(g, I, 1, -5.1, 2.35, z1-.1, PI, 1.5, 1.1); B.box(.8,.03,.08, M.brass, -5.1,3.0,z1-.17); halo(g, -5.1,2.95,z1-.3, .9, '#ffd8a0', .22);
+      kArt(g, I, 2, 1.6, 2.2, z1-.1, PI, 1.0, 1.4);
       /* ── 테이블: 흰 식탁보, 의자, 촛불, 샹들리에 ── */
       const table = (x,z,n) => {
         put(B, cyl(.55,.7,.72,32), X.linen, x,.36,z); put(B, cyl(.56,.56,.02,32), X.linen, x,.73,z);

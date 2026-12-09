@@ -71,3 +71,9 @@ body.voice-wait #card .listen{display:block}
 #leave:hover{filter:brightness(1.12)}
 body.in-room #card{bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}
 #tools button[hidden]{display:none}
+
+/* 이전/다음 포인트 이동 버튼 */
+#card .pn{display:flex;gap:8px;margin-top:12px}
+#card .pn button{flex:1;font-weight:600;font-size:12.5px;line-height:1;font-family:inherit;padding:10px 8px;border:1px solid rgba(23,20,38,.34);border-radius:30px;background:transparent;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+#card .pn button:hover:not(:disabled){background:var(--ink);color:#fff}
+#card .pn button:disabled{opacity:.3;cursor:default}
