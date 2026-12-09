@@ -102,15 +102,21 @@
         B.box(len-.1,.02,.03, M.warm, cxm,1.95,zf-.08); B.box(len-.1,.02,.03, M.warm, cxm,1.65,zf-.08);
         pool(g, cxm,zf+.9, len,1.0, '#ffbf78', .34);
         const crumb = [X.potTerra, X.leather, X.velvetMustard, X.leatherCream, X.potTerra], dough = [X.leatherCream, X.velvetMustard, X.potTerra];
-        for (let sh=0; sh<4; sh++){ const y = .92+sh*.3;
-          for (let x=bx+.3, k=sh; x<ex2-.25; x+=.34, k++){
-            const z = zc+((k*7)%5-2)*.04, t = (k+sh)%5;
-            if (t === 0){ put(B, cyl(.032,.028,.55,8), crumb[k%5], x,y+.035,z, 0, 0, 0, PI/2+((k%3)-1)*.08); put(B, cyl(.03,.026,.5,8), crumb[(k+1)%5], x,y+.035,z+.1, 0, 0, 0, PI/2); }
-            else if (t === 1) { put(B, sph(.13,1,.62,1,12), crumb[k%5], x,y+.08,z); put(B, sph(.05,1,.3,1,8), dough[k%3], x,y+.13,z); }
-            else if (t === 2) { for (let q=0;q<3;q++) put(B, sph(.065,1.6,.75,1,8), q%2 ? crumb[0] : crumb[1], x-.1+q*.1,y+.05,z+(q%2)*.05, 0, 0, .15*(q-1)); }
-            else if (t === 3) { put(B, cyl(.15,.15,.015,18), M.brass, x,y+.01,z); put(B, cyl(.13,.13,.09,18), [X.lacquerWhite,X.velvetWine,X.velvetMustard][k%3], x,y+.06,z); put(B, sph(.035,1,.8,1,6), X.velvetWine, x,y+.12,z); }
-            else { put(B, bxg(.2,.07,.14), dough[k%3], x,y+.045,z); put(B, bxg(.2,.015,.14), X.paper, x,y+.01,z); }
-          } }
+        /* 종류별 구역: 바게트 · 식빵·둥근 빵 · 크루아상·페이스트리 · 케이크 · 샌드위치·쿠키 — 한 구역에는 한 종류만 모아 둔다 */
+        const secs = ['바게트','깜파뉴','크루아상','케이크','샌드위치'], sw = (len-.1)/secs.length;
+        secs.forEach((nm,si) => {
+          const sx0 = bx+.05+si*sw, scx = sx0+sw/2;
+          if (si) B.box(.02,1.2,.7, CH, sx0,1.4,zc);                                                   // 구역 칸막이
+          label(g, sw*.8,.13, (c2,Wd,H)=>text(c2,nm,Wd/2,H/2,H*.62,'#f1e2c0',{sp:H*.1}), scx,.55,zf+.012, 0, 512);
+          for (let sh=0; sh<4; sh++){ const y = .92+sh*.3;
+            for (let x=sx0+.2, k=0; x<sx0+sw-.12; k++){
+              const z = zc+((k*7)%5-2)*.03;
+              if (si === 0){ put(B, cyl(.034,.03,.5,8), crumb[k%2 ? 0 : 1], x,y+.035,z-.12, 0, 0, 0, PI/2); put(B, cyl(.034,.03,.5,8), crumb[k%2 ? 1 : 0], x,y+.035,z+.1, 0, 0, 0, PI/2); x += .2; if (x > sx0+sw-.3) break; }
+              else if (si === 1){ put(B, sph(.12,1,.62,1,12), crumb[(k+sh)%2 ? 0 : 1], x,y+.08,z); put(B, sph(.05,1,.3,1,8), dough[0], x,y+.13,z); x += .27; }
+              else if (si === 2){ for (let q=0;q<2;q++) put(B, sph(.065,1.6,.75,1,8), q ? crumb[0] : crumb[1], x,y+.05,z+(q-.5)*.14, 0, .15*(q-.5)); x += .24; }
+              else if (si === 3){ put(B, cyl(.13,.13,.015,18), M.brass, x,y+.01,z); put(B, cyl(.11,.11,.08,18), [X.lacquerWhite,X.velvetWine,X.velvetMustard][(k+sh)%3], x,y+.055,z); put(B, sph(.03,1,.8,1,6), X.velvetWine, x,y+.11,z); x += .27; }
+              else { put(B, bxg(.2,.07,.14), dough[(k+sh)%3], x,y+.045,z); put(B, bxg(.2,.012,.14), X.paper, x,y+.01,z); x += .24; }
+            } } });
       }
       /* 빵장 위 벽: 바구니 선반, 간판, 벽등 */
       for (const [yy,n] of [[2.35,9],[2.95,8]]){ B.add(texBox(4.2,.05,.34,1), W, 1.5,yy,z0+.2);

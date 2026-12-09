@@ -9,22 +9,27 @@
   const rooms = [ { n:'시술실 A', c:-7.35 }, { n:'시술실 B', c:-14.05 }, { n:'시술실 C', c:-20.75 }, { n:'VIP 회복실', c:-27.55 } ];
   const PE = [-4.0, -9.0, -13.4, -17.8, -22.2, -26.6, x0];          // 대기실 칸 경계
   const pods = []; for (let i=0;i<6;i++) pods.push((PE[i]+PE[i+1])/2);
+  /* 대기실마다 색 테마가 다르다 (분위기는 같은 브라운 스파) */
+  const themes = [
+    { nm:'샌드',     wall:X.brownLinen,   rug:X.carpetGrey,     sofa:X.velvetSand,   acc:X.velvetMustard, glow:'#ffd9a8' },
+    { nm:'포레스트', wall:X.velvetGreen,  rug:X.brownLinenDark, sofa:X.leatherCream, acc:X.velvetSand,    glow:'#e6efc4' },
+    { nm:'와인',     wall:X.velvetWine,   rug:X.carpetGrey,     sofa:X.leatherBlack, acc:X.velvetMustard, glow:'#ffc6a8' },
+    { nm:'미드나잇', wall:X.velvetNavy,   rug:X.chevronGrey,    sofa:X.boucle,       acc:X.leatherCream,  glow:'#d4dcff' },
+    { nm:'앰버',     wall:X.velvetMustard,rug:X.brownLinenDark, sofa:X.leather,      acc:X.leatherCream,  glow:'#ffcf8a' },
+    { nm:'차콜',     wall:X.tweedDark,    rug:X.carpetGrey,     sofa:X.leatherBlack, acc:X.leatherOrange, glow:'#ffe0c8' }
+  ];
+  /* 관람 지점: 방·대기실마다 하나. 복도를 따라 동쪽에서 서쪽 순서로 (대기실은 복도 북쪽 가까이에서 북쪽을, 방은 남쪽 가까이에서 남쪽을 본다) */
+  const spots = pods.map((c,k) => ({ x:c, name:'대기실 '+(k+1)+' · '+themes[k].nm, cam:[c, CZ-.8, 0] }))
+    .concat(rooms.map(r => ({ x:r.c, name:r.n, cam:[r.c, CZ+.4, 180] }))).sort((p,q) => q.x - p.x);
   HALLS[I] = {
     en:'PRIVATE SKIN SPA', name:'VIP 피부과 쇼룸',
-    stops:[
-      { name:'피부과 로비', cam:[2.5, dz, 90] },
-      { name:'시술실 A', cam:[rooms[0].c, CZ, 180] },
-      { name:'시술실 B', cam:[rooms[1].c, CZ, 180] },
-      { name:'프라이빗 대기실', cam:[-17.8, CZ, 0] },
-      { name:'시술실 C', cam:[rooms[2].c, CZ, 180] },
-      { name:'VIP 회복실', cam:[rooms[3].c, CZ, 180] }
-    ],
+    stops:[ { name:'피부과 로비', cam:[2.5, dz, 90] }, ...spots.map(p => ({ name:p.name, cam:p.cam })) ],
     /* 정차 지점 사이 직행 길: 로비에서는 가림벽을 돌아 복도로, 그다음은 복도(z -33.6)를 따라 걷는다 */
     direct(j,k){
       if (j >= k) return null;
       const S = this.stops, px = i => S[i].cam[0], yw = i => S[i].cam[2];
-      if (j === 0) return [[2.5,dz,90],[1.3,-29.6,45],[.5,-32.0,45],[-1.7,CZ,90],[-5.6,CZ,90],[px(k)+1.2,CZ,90],[px(k),CZ,yw(k)]];
-      return [[px(j),CZ,yw(j)],[px(j)-1.0,CZ,90],[px(k)+1.0,CZ,90],[px(k),CZ,yw(k)]];
+      if (j === 0) return [[2.5,dz,90],[1.3,-29.6,45],[.5,-32.0,45],[-1.7,CZ,90],[-5.6,CZ,90],[px(k)+1.2,CZ,90],S[k].cam];
+      return [S[j].cam,[px(j)-1.0,CZ,90],[px(k)+1.0,CZ,90],S[k].cam];
     },
     exit:[[3.1,dz,-90]],
     enter:[[3.9,dz,90],[2.5,dz,90]],
@@ -44,7 +49,7 @@
       for (let i=1;i<=5;i++) partition(B, X.suede, [PE[i],z0],[PE[i],ZN], { t:.16, h });
       B.box(.08,h,.32, M.brass, -.2,h/2,SCR);
       for (const r of rooms){ B.box(2.8,.02,.3, M.warm, r.c, 2.86, ZS+.1); label(g, 1.6,.26, (c2,Wd,H)=>text(c2,r.n,Wd/2,H/2,H*.55,'#ecd9ae',{sp:H*.15}), r.c, 3.4, ZS-.115, PI); }
-      pods.forEach((c,k) => label(g, 1.5,.24, (c2,Wd,H)=>text(c2,'프라이빗 '+(k+1),Wd/2,H/2,H*.5,'#ecd9ae',{sp:H*.12}), c, 3.35, ZN+.115, 0));
+      pods.forEach((c,k) => label(g, 1.9,.24, (c2,Wd,H)=>text(c2,'대기실 '+(k+1)+' · '+themes[k].nm,Wd/2,H/2,H*.5,'#ecd9ae',{sp:H*.1}), c, 3.35, ZN+.115, 0));
       /* 조명 */
       for (let x=-29; x<-4.5; x+=2.4) downlight(g, B, x, CZ, h, '#ffd9a8', .3, .6);
       for (const x of [-2.6,-.4,1.8]) for (let z=-33.5; z<-22; z+=2.8) downlight(g, B, x, z, h, '#ffd9a8', .3, .65);
@@ -122,18 +127,43 @@
       for (const x of [-9.0,-17.8,-24.4,-29.8]) kChandelier(g, x, CZ, h, [{ r:.5, dy:.4, n:8 },{ r:.28, dy:.6, n:4 }], 3);
       pool(g, -17.5,CZ, 27,2.6, '#ffd9a8', .22);
 
-      /* ══════ 1인 프라이빗 대기실 여섯 칸 (복도 북쪽, z -38 ~ -35): 혼자 조용히 쉬는 작은 방 ══════ */
-      const podMats = [X.velvetSand, X.velvetGreen, X.leatherCream, X.boucle, X.velvetWine, X.brownLinen];
+      /* ══════ 1인 프라이빗 대기실 여섯 칸 (복도 북쪽, z -38 ~ -35): 혼자 조용히 쉬는 작은 방, 칸마다 색 테마와 가구 배치가 다르다 ══════ */
       pods.forEach((c,k) => {
-        B.add(texBox(3.6,.012,2.7,1.6), k%2 ? X.carpetGrey : X.brownLinenDark, c,.01,-36.6);
-        kSofa(B, c, z0+.55, 0, 2.3, .95, podMats[k], { back:.5 });
-        kPillow(B, c-.5,.7,z0+.45, 0, .4,.4, k%2 ? X.brownLinen : X.velvetMustard, -.18);
-        kTable(B, c+1.5,-37.0, { r:.26, h:.5, top:M.brass, base:DKX() }); teaSet(c+1.5,.5,-37.0); diffuser(c+1.65,.5,-36.9);
-        kFloorLamp(g, B, c-1.75,-37.5, 1.5); kPlant(g, c+1.75,-35.7, .9, k%2 ? 'palm' : 'ficus', X.potBlack);
-        if (k === 2) kArt(g, I, 2, c, 2.5, z0+.1, 0, 1.4, 1.0); else kPaint(g, c, 2.5, z0+.09, 0, 1.2, .85, k);
-        wash(g, c,1.9,z0+.4, 3.2,3.0, 0, '#ffc78a', .22);
-        kChandelier(g, c, -36.6, h, [{ r:.4, dy:.3, n:6 }], 2);
-        kCurtain(B, c-1.0,ZN+.1, 0, .8, 0, 2.8, X.brownLinenDark);
+        const T = themes[k], w = PE[k]-PE[k+1], zb = z0+.55;
+        /* 벽 덮개(테마 색): 뒷벽 + 양옆 칸막이 */
+        if (k !== 1) B.add(texBox(w-.2,3.4,.05,1.6), T.wall, c,1.8,z0+.03);
+        B.add(texBox(.05,3.4,2.9,1.6), T.wall, PE[k]-.1,1.8,-36.5); B.add(texBox(.05,3.4,2.9,1.6), T.wall, PE[k+1]+.1,1.8,-36.5);
+        B.box(w-.2,.03,.05, M.brass, c,3.5,z0+.06); B.box(w-.2,.03,.05, M.brass, c,.12,z0+.06);
+        B.add(texBox(w-.5,.012,2.7,1.6), T.rug, c,.01,-36.6);
+        kCurtain(B, c-1.0,ZN+.1, 0, .8, 0, 2.8, T.wall);
+        wash(g, c,1.9,z0+.4, 3.2,3.0, 0, T.glow, .24); pool(g, c,-36.5, 3.6,2.6, T.glow, .22);
+        if (k % 2 === 0) kChandelier(g, c, -36.4, h, [{ r:.4+.05*(k/2), dy:.3, n:6+k }], 2); else kPendant(g, B, c, 2.5, -36.5, h, ['globe','dome','cone'][(k-1)/2], .22);
+        if (k === 0){                                                                           // 샌드: 벽 소파 + 협탁
+          kSofa(B, c, zb, 0, 2.3, .95, T.sofa, { back:.5 }); kPillow(B, c-.5,.7,zb-.1, 0, .4,.4, T.acc, -.18); kPillow(B, c+.6,.7,zb-.1, 0, .4,.4, X.brownLinen, -.18);
+          kTable(B, c+1.65,-37.0, { r:.26, h:.5, top:M.brass, base:DKX() }); teaSet(c+1.65,.5,-37.0); diffuser(c+1.8,.5,-36.9);
+          kFloorLamp(g, B, c-1.95,-37.5, 1.5, { color:T.glow }); kPlant(g, c+2.0,-35.7, .9, 'ficus', X.potBlack); kPaint(g, c, 2.5, z0+.09, 0, 1.3, .85, 0);
+        } else if (k === 1){                                                                    // 포레스트: 창 + 마주 보는 안락의자 둘
+          kWindow(g, c, 2.0, z0+.05, 2.2, 1.8, 0, 'night');
+          kTable(B, c,-36.9, { r:.3, h:.46, top:M.brass, base:DKX() }); teaSet(c,.46,-36.9);
+          kArmchair(B, c-1.35,-37.1, facing(c-1.35,-37.1,c,-36.7), T.sofa); kArmchair(B, c+1.35,-37.1, facing(c+1.35,-37.1,c,-36.7), T.sofa);
+          kPlant(g, c-1.9,-35.7, 1.1, 'palm', X.potBlack); kPlant(g, c+1.9,-35.7, 1.0, 'ficus', X.potBlack);
+        } else if (k === 2){                                                                    // 와인: 서쪽 벽 소파 + 맞은편 안락의자 + 작품
+          kSofa(B, c-1.65,-36.5, PI/2, 2.2, .95, T.sofa, { back:.5 }); kPillow(B, c-1.5,.7,-36.0, PI/2, .4,.4, T.acc, -.18);
+          kArmchair(B, c+1.5,-36.9, facing(c+1.5,-36.9,c-.3,-36.9), X.velvetSand); kTable(B, c-.2,-36.9, { r:.28, h:.44, top:M.brass, base:DKX() }); teaSet(c-.2,.44,-36.9);
+          kArt(g, I, 2, c, 2.5, z0+.1, 0, 1.4, 1.0); kFloorLamp(g, B, c+1.9,-37.6, 1.5, { color:T.glow }); kPlant(g, c-1.9,-35.6, .9, 'palm', X.potBlack);
+        } else if (k === 3){                                                                    // 미드나잇: 긴 소파 + 스툴 둘
+          kSofa(B, c, zb, 0, 3.2, .95, T.sofa, { back:.5 }); kPillow(B, c-1.0,.7,zb-.1, 0, .4,.4, T.acc, -.18); kPillow(B, c+1.0,.7,zb-.1, 0, .4,.4, X.velvetWine, -.18);
+          kTable(B, c,-36.3, { r:.3, h:.4, top:M.marbleDark, base:M.brass }); teaSet(c,.4,-36.3); kStool(B, c-.75,-36.25, { h:.42, seat:X.leatherBlack }); kStool(B, c+.75,-36.25, { h:.42, seat:X.leatherBlack });
+          kPaint(g, c, 2.5, z0+.09, 0, 1.5, .85, 3); kPlant(g, c-1.9,-35.7, 1.0, 'snake', X.potBlack);
+        } else if (k === 4){                                                                    // 앰버: ㄱ자 소파
+          kSofa(B, c-.9,zb, 0, 2.0, .95, T.sofa, { back:.5 }); kSofa(B, c+1.7,-36.6, -PI/2, 1.8, .95, T.sofa, { back:.5 });
+          kPillow(B, c-1.4,.7,zb-.1, 0, .4,.4, T.acc, -.18); kTable(B, c+.2,-36.5, { r:.3, h:.4, top:M.brass, base:DKX() }); teaSet(c+.2,.4,-36.5); bowl(c-.4,-36.1,.0);
+          kFloorLamp(g, B, c-1.95,-37.5, 1.5, { color:T.glow }); kPaint(g, c-.5, 2.5, z0+.09, 0, 1.3, .85, 1);
+        } else {                                                                                // 차콜: 책장 사이 라운지 체어 + 오토만
+          kShelf(g, B, c-1.45, 0, z0+.2, 1.2, 2.6, .3, 5, WL, ['books','vases'], 0); kShelf(g, B, c+1.45, 0, z0+.2, 1.2, 2.6, .3, 5, WL, ['books','cups'], 0);
+          kArmchair(B, c,-37.05, 0, T.sofa); kTable(B, c,-36.0, { r:.28, h:.38, top:LB, base:M.brass });
+          kFloorLamp(g, B, c+1.9,-35.7, 1.5, { color:T.glow }); kPlant(g, c-1.9,-35.7, 1.0, 'ficus', X.potBlack);
+        }
       });
 
       /* ══════ 시술실 (복도 남쪽, z -32.2 ~ -24.6) ══════ */

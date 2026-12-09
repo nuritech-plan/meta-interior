@@ -18,8 +18,8 @@ const HUD = {
       const c = CONTENT.contact, lines = [c.phone && `상담·견적 문의 ${c.phone}`, c.email, c.address].filter(Boolean);
       if (lines.length){ const d = add(box,'div','contact'); lines.forEach(t => add(d,'span','',t)); }
     }
-    /* 이전/다음 포인트 버튼: 같은 전시관 안에서는 한 칸씩, 전시관 입구에서 이전은 이전 전시관, 끝에서 다음은 다음 전시관 입구 */
-    const prev = stop.j > 0 ? i - 1 : Tour.target(-1), next = i + 1 < STOPS.length && STOPS[i+1].hall === stop.hall ? i + 1 : Tour.target(1);
+    /* 이전/다음 포인트 버튼: 같은 전시관 안의 포인트만 오간다. 처음·끝 포인트에서는 눌리지 않는다 */
+    const prev = stop.j > 0 ? i - 1 : null, next = i + 1 < STOPS.length && STOPS[i+1].hall === stop.hall ? i + 1 : null;
     const nav = add(box,'div','pn');
     const btn = (cls, label, to) => { const b = add(nav,'button',cls,label); b.type = 'button'; if (to === null || to === undefined) b.disabled = true; else b.addEventListener('click', e => { e.stopPropagation(); Tour.go(to); }); };
     btn('prev','‹ 이전 포인트', prev); btn('next','다음 포인트 ›', next);
