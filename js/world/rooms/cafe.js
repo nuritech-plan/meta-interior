@@ -128,12 +128,14 @@
         B.box(SW+.08,SH+.08,.05, DK, mx,SY,z0+.04); B.box(SW+.1,.014,.06, M.brass, mx,SY+SH/2+.045,z0+.045); B.box(SW+.1,.014,.06, M.brass, mx,SY-SH/2-.045,z0+.045);
         const pxw = 960, pxh = Math.round(960*SH/SW), cA = canvas(pxw,pxh,(c2,Wd,H)=>slideHero(c2,Wd,H,m)), cB = canvas(pxw,pxh,(c2,Wd,H)=>slideMenu(c2,Wd,H,m)), tA = tex(cA), tB = tex(cB);
         const mat = basic({ map:tA }); mat.toneMapped = false; plane(g, SW,SH, mat, mx,SY,mz, 0,0,0);
+        const matB = basic({ map:tB, transparent:true, opacity:0, depthWrite:false }); matB.toneMapped = false; plane(g, SW,SH, matB, mx,SY,mz+.002, 0,0,0);
         /* 반사: 비스듬한 빛줄기 + 위쪽 밝기 + 가장자리 어둡게 */
         label(g, SW,SH, (c2,Wd,H)=>{ const d = c2.createLinearGradient(0,H,Wd,0); d.addColorStop(0,'rgba(255,255,255,0)'); d.addColorStop(.38,'rgba(255,255,255,0)'); d.addColorStop(.46,'rgba(255,240,215,.13)'); d.addColorStop(.52,'rgba(255,240,215,.04)'); d.addColorStop(.6,'rgba(255,240,215,.1)'); d.addColorStop(.68,'rgba(255,255,255,0)'); c2.fillStyle = d; c2.fillRect(0,0,Wd,H);
           const v = c2.createLinearGradient(0,0,0,H); v.addColorStop(0,'rgba(255,235,205,.1)'); v.addColorStop(.35,'rgba(255,235,205,0)'); v.addColorStop(1,'rgba(0,0,0,.18)'); c2.fillStyle = v; c2.fillRect(0,0,Wd,H); c2.strokeStyle = 'rgba(255,255,255,.12)'; c2.lineWidth = 3; c2.strokeRect(1.5,1.5,Wd-3,H-3); }, mx,SY,mz+.004, 0, 512).renderOrder = 3;
         plane(g, SW,SH, glass, mx,SY,mz+.008, 0,0,0);
         wash(g, mx,SY-.9,z0+.6, SW+.5,1.6, 0, '#ffd9a8', .12);
-        let t = i*2.2; tickers.push({ zone:I, fn:dt => { t += dt; const want = (Math.floor(t/6)%2) ? tB : tA; if (mat.map !== want){ mat.map = want; mat.needsUpdate = true; } } }); });
+        let t = i*3.5; tickers.push({ zone:I, fn:dt => { t += dt; const q = t % 24, e = k => k*k*(3-2*k);   /* 한 화면을 약 10초 보여주고 1.8초 동안 천천히 겹쳐 바뀐다 */
+          matB.opacity = q < 10 ? 0 : q < 11.8 ? e((q-10)/1.8) : q < 22 ? 1 : e(1-(q-22)/2); } }); });
 
       /* ══════ 앞 홀: 테이블 (바 앞, 통로 z=-11.3 양쪽) + 벽 쪽 벨벳 벤치 ══════ */
       const cafeTable = (x, z, n, start, top2=M.marbleDark) => { kTable(B, x, z, { r:.4, h:.74, top:top2, base:M.brass }); chairsAround(B, x, z, .78, n, { seat:X.velvetWine }, start); pool(g, x,z, 1.9,1.9, '#ffc68a', .26); kPendant(g, B, x, 2.1, z, h, 'cone', .2); };

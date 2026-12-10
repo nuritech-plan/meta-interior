@@ -20,8 +20,8 @@
     { nm:'차콜',     wall:X.tweedDark,    rug:X.carpetGrey,     sofa:X.leatherBlack, acc:X.leatherOrange, glow:'#ffe0c8' }
   ];
   /* 관람 지점: 방·대기실마다 하나. 복도를 따라 동쪽에서 서쪽 순서로 (대기실은 복도 북쪽 가까이에서 북쪽을, 방은 남쪽 가까이에서 남쪽을 본다) */
-  const spots = pods.map((c,k) => ({ x:c, name:'대기실 '+(k+1)+' · '+themes[k].nm, cam:[c, CZ-.8, 0], lt:[[c,3.4,-36.3,0,5.0,9],[c,2.6,-34.2,1,2.4,6],[c-1.2,2.6,-37.0,2,2.2,6],[c+1.2,2.6,-37.0,3,2.2,6]] }))
-    .concat(rooms.map(r => ({ x:r.c, name:r.n, cam:[r.c, CZ+.4, 180], lt:[[r.c,3.4,-30.0,0,7.0,11],[r.c-1.9,3.0,-27.4,1,4.5,8],[r.c+1.9,3.0,-27.4,2,4.5,8],[r.c,2.8,-32.8,3,2.5,7]] }))).sort((p,q) => q.x - p.x);
+  const spots = pods.map((c,k) => ({ x:c, name:'대기실 '+(k+1)+' · '+themes[k].nm, cam:[c, CZ-.8, 0], lt:[[c,3.4,-36.5,0,5.0,9],[c,2.8,-33.6,1,2.4,6],[c-1.2,2.6,-37.2,2,2.2,6],[c+1.2,2.6,-37.2,3,2.2,6]] }))
+    .concat(rooms.map(r => ({ x:r.c, name:r.n, cam:[r.c, CZ+.4, 180], lt:[[r.c,3.4,-30.0,0,7.0,11],[r.c-1.9,3.0,-27.4,1,4.5,8],[r.c+1.9,3.0,-27.4,2,4.5,8],[r.c,3.0,-33.6,3,2.5,7]] }))).sort((p,q) => q.x - p.x);
   HALLS[I] = {
     en:'PRIVATE SKIN SPA', name:'VIP 피부과 쇼룸',
     stops:[ { name:'피부과 로비', cam:[2.5, dz, 90] }, ...spots.map(p => ({ name:p.name, cam:p.cam, lt:p.lt })) ],
@@ -42,13 +42,15 @@
       /* ── 벽 ── */
       partition(B, X.suede, [LX,ZN],[LX,LS], { t:.2, h, open:[{ c:CZ, w:2.6, h:3.3 }], frame:M.brass });                               // 로비 서쪽 벽 (복도 입구)
       partition(B, X.suede, [LX,LS],[x1,LS], { t:.2, h });                                                                            // 로비 남쪽 벽
-      partition(B, X.suede, [x0,ZN],[x1,ZN], { t:.2, h, open:pods.map(c => ({ c, w:2.6, h:h-.05 })), frame:M.brass });                  // 복도 북쪽 = 1인 대기실 입구 (로비 북쪽 벽과 이어짐)
-      partition(B, X.suede, [x0,ZS],[LX,ZS], { t:.2, h, open:rooms.map(r => ({ c:r.c, w:2.6, h:h-.05 })), frame:M.brass });             // 복도 남쪽 = 방 문
+      partition(B, X.suede, [x0,ZN],[x1,ZN], { t:.2, h, open:pods.map(c => ({ c, w:2.6, h:h })) });                  // 복도 북쪽 = 1인 대기실 입구 (로비 북쪽 벽과 이어짐)
+      partition(B, X.suede, [x0,ZS],[LX,ZS], { t:.2, h, open:rooms.map(r => ({ c:r.c, w:2.6, h:h })) });             // 복도 남쪽 = 방 문
       partition(B, X.suede, [x0,RB],[LX,RB], { t:.2, h });                                                                            // 방 뒷벽
       partition(B, X.suede, [LX,SCR],[-.2,SCR], { t:.2, h });                                                                         // 가림벽: 입구에서 복도 입구가 안 보인다
       for (let i=1;i<=3;i++) partition(B, X.suede, [E[i],ZS],[E[i],RB], { t:.16, h });
       for (let i=1;i<=5;i++) partition(B, X.suede, [PE[i],z0],[PE[i],ZN], { t:.16, h });
       B.box(.08,h,.32, M.brass, -.2,h/2,SCR);
+      for (const c of pods) for (const sg of [-1,1]) B.box(.05,h,.24, M.brass, c+sg*1.3,h/2,ZN);          // 문 기둥만 세운다 (문 위에는 아무것도 없다)
+      for (const r of rooms) for (const sg of [-1,1]) B.box(.05,h,.24, M.brass, r.c+sg*1.3,h/2,ZS);
       for (const r of rooms) label(g, 1.2,.22, (c2,Wd,H)=>text(c2,r.n,Wd/2,H/2,H*.55,'#ecd9ae',{sp:H*.12}), r.c+1.9, 1.7, ZS-.115, PI);   // 문 옆 이름판
       /* 조명 */
       for (let x=-29; x<-4.5; x+=2.4) downlight(g, B, x, CZ, h, '#ffd9a8', .3, .6);
@@ -132,7 +134,7 @@
         const T = themes[k], w = PE[k]-PE[k+1], zb = z0+.55;
         /* 벽 덮개(테마 색): 뒷벽 + 양옆 칸막이 */
         if (k !== 1) B.add(texBox(w-.2,HH,.05,1.6), T.wall, c,YC,z0+.03);
-        B.add(texBox(.05,HH,2.9,1.6), T.wall, PE[k]-.1,YC,-36.5); B.add(texBox(.05,HH,2.9,1.6), T.wall, PE[k+1]+.1,YC,-36.5);
+        B.add(texBox(.05,HH,3.3,1.6), T.wall, PE[k]-.1,YC,-36.7); B.add(texBox(.05,HH,3.3,1.6), T.wall, PE[k+1]+.1,YC,-36.7);
         B.box(w-.2,.03,.05, M.brass, c,h-.05,z0+.06); B.box(w-.2,.03,.05, M.brass, c,.12,z0+.06);
         B.add(texBox(w-.5,.012,2.7,1.6), T.rug, c,.01,-36.6);
         kCurtain(B, c-1.0,ZN+.1, 0, .8, 0, 2.8, T.wall);

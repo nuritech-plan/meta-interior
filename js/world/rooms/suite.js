@@ -471,8 +471,8 @@
         for (let i=0;i<rings.length-1;i++) for (let q=0;q<seg;q++){ const a = i*(seg+1)+q, b2 = a+seg+1; idx.push(a,b2,a+1, a+1,b2,b2+1); }
         const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g2.setIndex(idx); g2.computeVertexNormals(); return (loftCache[key] = g2); };
       const sleeveG = (len, r0, r1, ph) => loftG('s'+len+r0+r1+ph, [[0,r0,r0*.9],[-len*.35,(r0+r1)/2,(r0+r1)*.46],[-len*.7,r1*1.02,r1*.92],[-len,r1,r1*.9]], .08, ph, 12);
-      const garment = (kind, x, ry, z, yaw, n, mat) => {
-        const L = frameOf(B, x, z, yaw), m = mat || fab(n), m2 = fab(n+4), top = ry-.1, ph = n*1.7;
+      const garment = (kind, x, ry, z, yaw, n, mat, sc=1) => {
+        const L0 = frameOf(B, x, z, yaw), L = sc === 1 ? L0 : (geo,mt,lx,ly,lz,r1,r2,r3,sx=1,sy=1,sz=1) => L0(geo,mt,lx*sc,ry-(ry-ly)*sc,lz*sc,r1,r2,r3,sx*sc,sy*sc,sz*sc), m = mat || fab(n), m2 = fab(n+4), top = ry-.1, ph = n*1.7;
         L(cyl(.004,.004,.1,4), M.brass, 0,ry-.03,0); L(bxg(.2,.01,.012), M.brass, -.1,ry-.1,0, 0,0,.3); L(bxg(.2,.01,.012), M.brass, .1,ry-.1,0, 0,0,-.3);
         if (kind === 'coat'){ const len = 1.0+(n%3)*.06;
           L(loftG('coat'+len+ph, [[0,.06,.045],[-.03,.17,.07],[-.1,.205,.08],[-.3,.21,.085],[-len*.6,.225,.09],[-len,.27,.105]], .07, ph), m, 0,top,0);
@@ -517,17 +517,18 @@
         B.box(.06,.04,ZB-ZA, M.gold, WX+.15,3.5,zm); B.box(.06,.04,ZB-ZA, M.gold, WX+.15,.12,zm); B.box(.03,.02,ZB-ZA, M.warm, WX+.16,3.4,zm);
         const outer = [[.05,1.10],[.30,1.02],[.44,.80],[.41,.45],[.31,.15],[.35,-.20],[.43,-.55],[.38,-.95],[.15,-1.10],[-.15,-1.08],[-.31,-.80],[-.29,-.40],[-.22,-.05],[-.31,.30],[-.41,.65],[-.31,.98]];
         const pts = new THREE.CatmullRomCurve3(outer.map(q => new THREE.Vector3(q[0],q[1],0)), true, 'catmullrom', .5).getPoints(96).map(v => new THREE.Vector2(v.x,v.y));
-        const inner = pts.map(q => new THREE.Vector2(q.x*.79, q.y*.93)), shape = new THREE.Shape(pts); if (Array.isArray(shape.holes)) shape.holes.push(new THREE.Path(inner.slice().reverse()));
+        const inner = pts.map(q => new THREE.Vector2(q.x*.86, q.y*.9)), shape = new THREE.Shape(pts); if (Array.isArray(shape.holes)) shape.holes.push(new THREE.Path(inner.slice().reverse()));
         const wood = std({ map:tex(woodCanvas(512,1024,'#8a5a36','#4a2a16','#b88a5e')), roughness:.45 });
-        const my = 1.85, SX = 1.75, SY = 1.45, place = m => { m.position.set(WX+.18,my,ZC); m.rotation.y = PI/2; m.scale.set(SX,SY,1); return m; };
-        const halo2 = mesh(g, new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(q.x*1.1,q.y*1.07)))), glowMat('#ffcc8f',.7)); place(halo2).position.x = WX+.148;
+        const my = 1.75, SX = 2.4, SY = 1.2, place = m => { m.position.set(WX+.18,my,ZC); m.rotation.y = PI/2; m.scale.set(SX,SY,1); return m; };
+        const glassM = X.mirror.clone(); glassM.color.set('#8f9498'); glassM.envMapIntensity = .5;
+        place(mesh(g, new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(q.x*1.075,q.y*1.055))), { depth:.03, bevelEnabled:true, bevelSize:.01, bevelThickness:.008, bevelSegments:1, curveSegments:1 }), M.walnutDark)).position.x = WX+.158;
         place(mesh(g, new THREE.ExtrudeGeometry(shape, { depth:.05, bevelEnabled:true, bevelSize:.012, bevelThickness:.012, bevelSegments:2, curveSegments:1 }), wood));
-        const gl = place(mesh(g, new THREE.ShapeGeometry(new THREE.Shape(inner.map(q => new THREE.Vector2(q.x*1.02, q.y*1.01)))), X.mirror)); gl.position.x = WX+.22;
+        const gl = place(mesh(g, new THREE.ShapeGeometry(new THREE.Shape(inner.map(q => new THREE.Vector2(q.x*1.02, q.y*1.01)))), glassM)); gl.position.x = WX+.22;
         for (const s2 of [-1,1]){ const sz = ZC+s2*1.55; B.box(.04,.5,.07, M.gold, WX+.2,2.3,sz); put(B, cyl(.06,.085,.26,16), X.shade, WX+.3,2.38,sz); put(B, sph(.03,1,1.4,1,8), X.glowBulb, WX+.3,2.38,sz); halo(g, WX+.34,2.38,sz, .85, '#ffd8a0', .3, PI/2); }
         wash(g, WX+.35,1.9,ZC, 3.8,3.6, PI/2, '#ffe3bf', .18); pool(g, WX+1.0,ZC, 2.2,3.6, '#ffe3bf', .18);
         /* 구석의 스탠딩 전신 거울: 벽에 기대 세웠다 (남서쪽 구석) */
-        const Ls = frameOf(B, WX+.44, -70.78, PI/2);
-        Ls(slb(.84,2.06,.06,.1,.015), M.gold, 0,1.025,-.10, -.1); Ls(slb(.7,1.92,.02,.08,.006), X.mirror, 0,1.02,-.065, -.1);
+        const Ls = frameOf(B, WX+.62, -70.92, facing(WX+.62,-70.92,-1.65,-73.1));
+        Ls(slb(.84,2.06,.06,.1,.015), M.gold, 0,1.025,-.10, -.1); Ls(slb(.7,1.92,.02,.08,.006), glassM, 0,1.02,-.065, -.1);
         Ls(bxg(.62,.03,.1), M.gold, 0,.015,.0); halo(g, WX+.9,1.3,-70.8, 1.1, '#ffd9a8', .14, PI/2); }
       /* 동쪽 벽: 스타일러 전시 무대 — 어두운 스웨이드에 호두나무 플루팅, 스타일러마다 뒤에서 빛나는 황동 틀, 대리석 단 */
       { const ZA = -75.85, ZB = -70.4, zm = (ZA+ZB)/2;
@@ -552,7 +553,7 @@
           Lf(bxg(.56,.34,.5), white, 0,.3,0); for (const dx of [-.18,0,.18]){ Lf(bxg(.16,.2,.01), X.linen, dx,.3,.255); Lf(bxg(.012,.1,.012), M.warm, dx,.3,.262); }
           Lf(bxg(.5,.015,.48), white, 0,.58,0); Lf(bxg(.46,.045,.14), M.blackMetal, 0,1.72,-.05); for (let k=0;k<5;k++) Lf(cyl(.008,.008,.06,6), M.blackMetal, -.17+k*.085,1.67,-.05);
           Lf(bxg(.5,.012,.05), M.warm, 0,1.8,.02);
-          const wz = z-.1, wz2 = z+.1; garment('jacket', X0, 1.72, wz, Ys, i*2, pink); garment('shirt', X0, 1.72, wz2, Ys, i*2+1, lav);
+          garment('jacket', X0, 1.72, z, Ys, i*2, pink, .72); garment('shirt', X0+.11, 1.72, z, Ys, i*2+1, lav, .72);
           const hx = -.31, hz = .31, cxl = hx+.31*Math.cos(th), czl = hz+.31*Math.sin(th), wx = X0 - czl, wz3 = z + cxl, Ld = frameOf(B, wx, wz3, Ys-th);
           Ld(bxg(.62,1.82,.04), body, 0,.98,0); Ld(bxg(.58,1.76,.012), white, 0,.98,-.027); Ld(bxg(.42,.46,.02), white, 0,1.3,-.04); Ld(bxg(.1,.15,.01), X.ceramicBlack, 0,1.3,-.052); Ld(bxg(.34,.05,.03), white, 0,.85,-.045);
           halo(g, X0-.45,1.2,z, 1.4, '#ffffff', .16); pool(g, X0-.9,z, 1.6,1.6, '#ffe8c8', .14); });
