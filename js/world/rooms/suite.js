@@ -9,8 +9,8 @@
     en:'HOTEL SUITE', name:'5성급 스위트룸 쇼룸',
     stops:[
       { name:'스위트 거실', cam:[2.5, dz, 90] },
-      { name:'위스키 바', cam:[-0.3,-57.2, -90] },
-      { name:'침실', cam:[-8.8, BED_Z, 90] },
+      { name:'위스키 바', cam:[-1.4,-57.6, -90] },
+      { name:'침실', cam:[-7.15, BED_Z, 90] },
       { name:'욕실 · 욕조', room:true, cam:[-8.5,-67.2, 28] },
       { name:'드레싱룸', room:true, cam:[-2.0,-71.5, 0] }
     ],
@@ -19,13 +19,13 @@
       if (j >= k) return null;
       const T = [[2.4,-67.0,10],[1.7,-69.1,60],[-.2,-69.3,90],[-1.8,-69.4,30],[-2.0,-71.5,0]];            // 거실 동쪽 벽을 따라 드레싱룸 문으로
       const P = {
-        '0_1':[[2.5,dz,90],[2.3,-63.0,150],[1.8,-60.6,175],[0.9,-58.8,-135],[-0.3,-57.2,-90]],
-        '0_2':[[2.5,dz,90],[1.6,-61.0,62],[-.4,-58.3,72],[-4.0,-58.5,85],[-7.0,BED_Z,90],[-8.8,BED_Z,90]],
-        '1_2':[[-0.3,-57.2,-90],[-1.4,-58.2,-20],[-3.0,-59.2,50],[-4.8,-60.2,85],[-7.0,BED_Z,90],[-8.8,BED_Z,90]],
-        '2_3':[[-8.8,BED_Z,90],[-8.4,-62.4,40],[-8.5,-63.8,10],[-8.5,-65.4,0],[-8.5,-67.2,28]],
+        '0_1':[[2.5,dz,90],[2.3,-63.0,150],[1.8,-60.6,175],[0.6,-58.9,-120],[-1.4,-57.6,-90]],
+        '0_2':[[2.5,dz,90],[1.6,-61.0,62],[-.4,-58.3,72],[-4.0,-58.5,85],[-7.15,BED_Z,90]],
+        '1_2':[[-1.4,-57.6,-90],[-2.3,-58.5,-30],[-3.0,-59.2,50],[-4.8,-60.2,85],[-7.15,BED_Z,90]],
+        '2_3':[[-7.15,BED_Z,90],[-8.4,-62.4,40],[-8.5,-63.8,10],[-8.5,-65.4,0],[-8.5,-67.2,28]],
         '0_4':[[2.5,dz,90], ...T],
-        '1_4':[[-0.3,-57.2,-90],[1.0,-58.6,-45],[2.3,-61.0,-10], ...T],
-        '2_4':[[-8.8,BED_Z,90],[-7.0,BED_Z,90],[-5.4,-62.6,25],[-5.0,-67.0,10],[-3.0,-69.3,45],[-2.0,-70.4,0],[-2.0,-71.5,0]]
+        '1_4':[[-1.4,-57.6,-90],[1.0,-58.6,-45],[2.3,-61.0,-10], ...T],
+        '2_4':[[-7.15,BED_Z,90],[-5.4,-62.6,25],[-5.0,-67.0,10],[-3.0,-69.3,45],[-2.0,-70.4,0],[-2.0,-71.5,0]]
       };
       if (k === 4) return j === 3 ? join(rev(P['2_3']), P['2_4']) : P[j+'_4'];
       const out = []; let cur = j;
@@ -490,7 +490,7 @@
       };
       const railX = (xa,xb,y) => { put(B, cyl(.014,.014,xb-xa,8), M.brass, (xa+xb)/2,y,ZR, 0,0,0,PI/2); for (const xx of [xa,xb]) B.box(.03,.05,.3, M.brass, xx,y,z0+.2); };
       const railZ = (za,zb,y,xx) => { put(B, cyl(.014,.014,zb-za,8), M.brass, xx,y,(za+zb)/2, 0,PI/2); for (const zz of [za,zb]) B.box(.3,.05,.03, M.brass, WX+.2,y,zz); };
-      B.add(texBox(10.55,3.4,.04,2), X.brownLinenDark, -1.65,1.8,z0+.04); B.add(texBox(.04,3.4,5.7,2), X.brownLinenDark, WX+.12,1.8,-73.0);
+      B.add(texBox(10.55,3.4,.04,2), X.brownLinenDark, -1.65,1.8,z0+.04);
       for (const xx of [-6.8,-4.3,-1.7,.0,2.2,3.6]) B.box(.04,3.3,.05, M.brass, xx,1.7,z0+.1);
       B.box(10.5,.02,.04, M.warm, -1.65,3.28,z0+.1); B.box(.04,.02,5.6, M.warm, WX+.1,3.28,-73.0);
       const shoeShelf = (xa,xb,y,zz) => { B.box(xb-xa,.03,.4, M.walnut, (xa+xb)/2,y,zz); const nS = Math.floor((xb-xa)/.3); for (let k=0;k<nS;k++){ const x = xa+.2+k*.3; put(B, sph(.075,1.7,.55,1,8), [X.leatherBlack,X.leatherCream,X.leather,X.velvetWine,X.ceramicBlack][k%5], x,y+.05,zz+.02, .2*((k%3)-1)); } };
@@ -508,24 +508,43 @@
       /* S4: 가운과 드레스 */
       railX(.05,2.15,1.95); ['robe','dress','robe','gown','coat'].forEach((k,n) => garment(k, .3+n*.4, 1.95, ZR, .5*(n%2 ? -1 : 1)*.6, n+9));
       shoeShelf(.05,2.15,.2,z0+.3); B.box(2.1,.03,.4, M.walnut, 1.1,2.4,z0+.3); for (let k=0;k<4;k++) put(B, cyl(.15,.15,.18,16), fabricBase[(k+5)%fabricBase.length], .4+k*.5,2.5,z0+.3);
-      /* 서쪽 벽 행거 */
-      railZ(-75.3,-71.2,1.95,WX+.5); for (let n=0;n<10;n++) garment(['coat','dress','robe','jacket','gown','coat'][n%6], WX+.5, 1.95, -75.0+n*.4, PI/2+.3*(n%2 ? -1 : 1), n+13);
-      B.box(.4,.03,4.2, M.walnut, WX+.4,.2,-73.2); for (let k=0;k<11;k++) put(B, sph(.075,1.7,.55,1,8), [X.leatherBlack,X.leatherCream,X.leather][k%3], WX+.4,.25,-75.0+k*.38, PI/2);
       B.add(roundedSlab(1.5,.7,.4,.15,.04), X.velvetSand, -2.0,.2,-73.3, -PI/2);
       for (const cx of [-5.5,-3.0,.2]) wash(g, cx,1.7,z0+.8, 2.8,3.0, 0, '#ffe3bf', .22); wash(g, WX+.8,1.7,-73.0, 5.6,3.0, PI/2, '#ffe3bf', .22);
-      /* 북쪽 벽 동쪽 끝: 물결 모양 원목 테두리 거울 (참고 사진) */
-      { const outer = [[.05,1.10],[.30,1.02],[.44,.80],[.41,.45],[.31,.15],[.35,-.20],[.43,-.55],[.38,-.95],[.15,-1.10],[-.15,-1.08],[-.31,-.80],[-.29,-.40],[-.22,-.05],[-.31,.30],[-.41,.65],[-.31,.98]];
+      /* 서쪽 벽: 큰 거울 전시 — 짙은 스웨이드 벽에 호두나무 플루팅, 거울 뒤로 번지는 후광, 양옆 벽등. 다른 것은 걸지 않는다 */
+      { const ZA = -75.85, ZB = -70.45, ZC = -73.1, zm = (ZA+ZB)/2;
+        B.add(texBox(.05,3.4,ZB-ZA,2), X.suede, WX+.12,1.8,zm);
+        for (let z=ZA+.05; z<ZB; z+=.12) if (Math.abs(z-ZC) > .98) B.box(.04,3.3,.07, M.walnutDark, WX+.15,1.75,z);
+        B.box(.06,.04,ZB-ZA, M.gold, WX+.15,3.5,zm); B.box(.06,.04,ZB-ZA, M.gold, WX+.15,.12,zm); B.box(.03,.02,ZB-ZA, M.warm, WX+.16,3.4,zm);
+        const outer = [[.05,1.10],[.30,1.02],[.44,.80],[.41,.45],[.31,.15],[.35,-.20],[.43,-.55],[.38,-.95],[.15,-1.10],[-.15,-1.08],[-.31,-.80],[-.29,-.40],[-.22,-.05],[-.31,.30],[-.41,.65],[-.31,.98]];
         const pts = new THREE.CatmullRomCurve3(outer.map(q => new THREE.Vector3(q[0],q[1],0)), true, 'catmullrom', .5).getPoints(96).map(v => new THREE.Vector2(v.x,v.y));
         const inner = pts.map(q => new THREE.Vector2(q.x*.79, q.y*.93)), shape = new THREE.Shape(pts); if (Array.isArray(shape.holes)) shape.holes.push(new THREE.Path(inner.slice().reverse()));
         const wood = std({ map:tex(woodCanvas(512,1024,'#8a5a36','#4a2a16','#b88a5e')), roughness:.45 });
-        const mx = 2.95, my = 1.2;
-        mesh(g, new THREE.ExtrudeGeometry(shape, { depth:.05, bevelEnabled:true, bevelSize:.012, bevelThickness:.012, bevelSegments:2, curveSegments:1 }), wood, mx,my,z0+.02);
-        mesh(g, new THREE.ShapeGeometry(new THREE.Shape(inner.map(q => new THREE.Vector2(q.x*1.02, q.y*1.01)))), X.mirror, mx,my,z0+.04);
-        wash(g, mx,1.8,z0+.5, 2.0,3.0, 0, '#ffe3bf', .2); }
-      /* 동쪽 벽: 스타일러 전시 — 가운데 하나, 양쪽 하나씩, 간격을 넉넉히. 검정 · 은색 · 짙은 갈색, 문을 열어 둔 모습 */
-      { const X0 = x1-.34, Ys = -PI/2, Wd = .62, Ht = 1.88, th = 1.3;
+        const my = 1.85, SX = 1.75, SY = 1.45, place = m => { m.position.set(WX+.18,my,ZC); m.rotation.y = PI/2; m.scale.set(SX,SY,1); return m; };
+        const halo2 = mesh(g, new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(q.x*1.1,q.y*1.07)))), glowMat('#ffcc8f',.7)); place(halo2).position.x = WX+.148;
+        place(mesh(g, new THREE.ExtrudeGeometry(shape, { depth:.05, bevelEnabled:true, bevelSize:.012, bevelThickness:.012, bevelSegments:2, curveSegments:1 }), wood));
+        const gl = place(mesh(g, new THREE.ShapeGeometry(new THREE.Shape(inner.map(q => new THREE.Vector2(q.x*1.02, q.y*1.01)))), X.mirror)); gl.position.x = WX+.22;
+        for (const s2 of [-1,1]){ const sz = ZC+s2*1.55; B.box(.04,.5,.07, M.gold, WX+.2,2.3,sz); put(B, cyl(.06,.085,.26,16), X.shade, WX+.3,2.38,sz); put(B, sph(.03,1,1.4,1,8), X.glowBulb, WX+.3,2.38,sz); halo(g, WX+.34,2.38,sz, .85, '#ffd8a0', .3, PI/2); }
+        wash(g, WX+.35,1.9,ZC, 3.8,3.6, PI/2, '#ffe3bf', .18); pool(g, WX+1.0,ZC, 2.2,3.6, '#ffe3bf', .18);
+        /* 구석의 스탠딩 전신 거울: 벽에 기대 세웠다 (남서쪽 구석) */
+        const Ls = frameOf(B, WX+.44, -70.78, PI/2);
+        Ls(slb(.84,2.06,.06,.1,.015), M.gold, 0,1.025,-.10, -.1); Ls(slb(.7,1.92,.02,.08,.006), X.mirror, 0,1.02,-.065, -.1);
+        Ls(bxg(.62,.03,.1), M.gold, 0,.015,.0); halo(g, WX+.9,1.3,-70.8, 1.1, '#ffd9a8', .14, PI/2); }
+      /* 동쪽 벽: 스타일러 전시 무대 — 어두운 스웨이드에 호두나무 플루팅, 스타일러마다 뒤에서 빛나는 황동 틀, 대리석 단 */
+      { const ZA = -75.85, ZB = -70.4, zm = (ZA+ZB)/2;
+        B.add(texBox(.06,3.4,ZB-ZA,2), X.suede, x1-.07,1.8,zm);
+        for (let z=ZA+.05; z<ZB; z+=.12) B.box(.04,3.3,.07, M.walnutDark, x1-.1,1.75,z);
+        B.box(.07,.04,ZB-ZA, M.gold, x1-.1,3.5,zm); B.box(.07,.04,ZB-ZA, M.gold, x1-.1,.12,zm); B.box(.03,.02,ZB-ZA, M.warm, x1-.13,3.4,zm);
+        for (const z of [-74.2,-73.1,-72.0]){
+          plane(g, .98,2.46, glowMat('#ffd3a0',.62), x1-.135,1.25,z, 0,-PI/2,0);
+          for (const sg of [-1,1]) B.box(.05,2.5,.03, M.gold, x1-.14,1.25,z+sg*.5);
+          B.box(.05,.03,1.03, M.gold, x1-.14,2.5,z); B.box(.05,.03,1.03, M.gold, x1-.14,.01,z);
+          wash(g, x1-.24,1.5,z, 1.7,3.2, -PI/2, '#ffe3bf', .2); }
+        label(g, 3.2,.34, (c2,Wd,H)=>text(c2,'CARE & STYLE',Wd/2,H/2,H*.5,'#e9d3a2',{f:F_EN,w:400,sp:H*.2}), x1-.15,3.05,-73.1, -PI/2, 1024);
+        B.add(texBox(1.1,.04,4.7,1), M.marbleDark, x1-.7,.02,-73.1); B.box(.02,.045,4.7, M.gold, x1-1.26,.022,-73.1); B.box(.02,.01,4.7, M.warm, x1-1.275,.012,-73.1); }
+      /* 스타일러 세 대 — 가운데 하나, 양쪽 하나씩, 가운데에 가깝게 붙여 둔다 — 가운데 하나, 양쪽 하나씩, 간격을 넉넉히. 검정 · 은색 · 짙은 갈색, 문을 열어 둔 모습 */
+      { const X0 = x1-.44, Ys = -PI/2, Wd = .62, Ht = 1.88, th = 1.3;
         const white = X.lacquerWhite, pink = std({ color:'#d6a79c', roughness:.8 }), lav = std({ color:'#b3aed4', roughness:.8 });
-        [{ z:-73.1, col:'#15161b', m:.5, r:.22 }, { z:-74.95, col:'#b9bdc4', m:.85, r:.3 }, { z:-71.25, col:'#3a2418', m:.3, r:.4 }].forEach((d,i) => {
+        [{ z:-73.1, col:'#15161b', m:.5, r:.22 }, { z:-74.2, col:'#b9bdc4', m:.85, r:.3 }, { z:-72.0, col:'#3a2418', m:.3, r:.4 }].forEach((d,i) => {
           const body = std({ color:d.col, metalness:d.m, roughness:d.r, envMapIntensity:1.1 }), z = d.z, Lf = frameOf(B, X0, z, Ys);
           Lf(bxg(.62,.1,.6), M.blackMetal, 0,.05,0);
           for (const s of [-1,1]){ Lf(bxg(.03,1.78,.6), body, s*.295,.99,0); Lf(bxg(.01,1.74,.56), white, s*.278,.99,0); }

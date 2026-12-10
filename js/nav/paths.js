@@ -6,7 +6,7 @@ const lobbyZ = () => innerWidth < innerHeight ? 8.2 : 7.0;
 const CX = WORLD.corr.cx;
 const STOPS = [{ hall:0, name:'로비', cam:[0,3.2,0], j:0 }];
 const HALL_FIRST = [0];                                   // 구역(0~4)마다 첫 정차 지점 번호
-for (let h=1; h<=4; h++){ HALL_FIRST[h] = STOPS.length; HALLS[h].stops.forEach((s,j) => STOPS.push({ hall:h, j, name:s.name, cam:s.cam, link:s.link, room:!!s.room, dim:s.dim })); }
+for (let h=1; h<=4; h++){ HALL_FIRST[h] = STOPS.length; HALLS[h].stops.forEach((s,j) => STOPS.push({ hall:h, j, name:s.name, cam:s.cam, link:s.link, room:!!s.room, dim:s.dim, lt:s.lt })); }
 const doorZ = h => WORLD.rooms[h].door.z;
 const stopOf = (h,j) => STOPS[HALL_FIRST[h]+j];
 
