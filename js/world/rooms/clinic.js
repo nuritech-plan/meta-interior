@@ -36,6 +36,9 @@
     enter:[[3.9,dz,90],[2.5,dz,90]],
     facade:{ mat:() => M.walnutDark, trim:() => M.brass, tag:'SKIN SPA', tagKr:'VIP 피부과' },
     build(g){
+      /* 대기실·시술실 조명: 다른 파일(lights.js, paths.js)에 기대지 않고 여기서 직접 정한다 */
+      { const COL = ['#ffc890','#ffd2a0','#ffbf88','#ffd9b0'], base = HALL_FIRST[I];
+        HALLS[I].stops.forEach((st,j) => { const L = typeof LIGHTS !== 'undefined' && LIGHTS[base+j]; if (st.lt && L){ L.l = st.lt.map(q => [q[0],q[1],q[2],COL[q[3]],q[4],q[5]]); L.hemi = .5; L.exp = 1.0; } }); }
       const B = new Batch(), W = M.walnutDark, WL = M.walnut, LB = X.leatherBlack;
       roomShell(g, B, I, { floor:X.herringboneDark, floorTile:3, wall:X.suede, ceil:M.ceilDark, base:W });
       cove(g, B, I, M.warm, .2, h-.08);

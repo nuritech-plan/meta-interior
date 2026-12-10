@@ -553,7 +553,12 @@
           Lf(bxg(.56,.34,.5), white, 0,.3,0); for (const dx of [-.18,0,.18]){ Lf(bxg(.16,.2,.01), X.linen, dx,.3,.255); Lf(bxg(.012,.1,.012), M.warm, dx,.3,.262); }
           Lf(bxg(.5,.015,.48), white, 0,.58,0); Lf(bxg(.46,.045,.14), M.blackMetal, 0,1.72,-.05); for (let k=0;k<5;k++) Lf(cyl(.008,.008,.06,6), M.blackMetal, -.17+k*.085,1.67,-.05);
           Lf(bxg(.5,.012,.05), M.warm, 0,1.8,.02);
-          garment('jacket', X0, 1.72, z, Ys, i*2, pink, .72); garment('shirt', X0+.11, 1.72, z, Ys, i*2+1, lav, .72);
+          /* 옷은 옆으로 건다: 어깨선이 안쪽 깊이 방향이라 앞에서 보면 옆면만 보인다. 가운데 원피스 · 은색 밍크코트 · 갈색 신사 정장 */
+          const gx = X0+.05;
+          if (i === 0) garment('dress', gx, 1.72, z, 0, 3, clothMat(X.velvetWine), .8);
+          else if (i === 1){ const mink = std({ color:'#5e4333', roughness:.97 }); mink.side = THREE.DoubleSide; garment('coat', gx, 1.72, z, 0, 5, mink, .82); }
+          else { const suit = clothMat(X.tweedDark), Lt = frameOf(B, gx, z, 0); garment('jacket', gx, 1.72, z, 0, 7, suit, .8);
+            for (const sx of [-1,1]) Lt(cyl(.07,.06,.78,10), suit, sx*.07,.93,0); Lt(bxg(.3,.03,.06), M.brass, 0,1.33,0); }
           const hx = -.31, hz = .31, cxl = hx+.31*Math.cos(th), czl = hz+.31*Math.sin(th), wx = X0 - czl, wz3 = z + cxl, Ld = frameOf(B, wx, wz3, Ys-th);
           Ld(bxg(.62,1.82,.04), body, 0,.98,0); Ld(bxg(.58,1.76,.012), white, 0,.98,-.027); Ld(bxg(.42,.46,.02), white, 0,1.3,-.04); Ld(bxg(.1,.15,.01), X.ceramicBlack, 0,1.3,-.052); Ld(bxg(.34,.05,.03), white, 0,.85,-.045);
           halo(g, X0-.45,1.2,z, 1.4, '#ffffff', .16); pool(g, X0-.9,z, 1.6,1.6, '#ffe8c8', .14); });
