@@ -68,25 +68,72 @@
       for (const bx of [-6.9,-6.3]){ Lb(bxg(.28,.5,.34), DK, bx,1.2,0); Lb(cyl(.1,.09,.2,14), glass, bx,1.18,.2); Lb(cyl(.1,.1,.02,14), DK, bx,.98,.2); }
       Lb(bxg(1.0,.46,.4), DK, -4.2,1.15,0); Lb(bxg(.6,.1,.3), CH, -4.2,1.45,0); for (const sx of [-.2,.2]) Lb(cyl(.04,.035,.14,10), glass, -4.2+sx,.98,.12);
       for (let k=0;k<5;k++) Lb(cyl(.1,.09,.2,14), X.lacquerWhite, -8.9+k*.26,1.05,0);
-      kShelf(g, B, bxc-2.5, 1.75, z0+.25, 3.4, .8, .3, 2, W, ['cups','bottles']);
-      kShelf(g, B, bxc+2.5, 1.75, z0+.25, 3.4, .8, .3, 2, W, ['bottles','cups']);
+      /* 바 뒤 벽: 위·옆이 없는 떠 있는 선반 둘 — 장식만 올린다 */
+      for (const [sx,sw,kind] of [[bxc-2.6,3.3,0],[bxc+2.6,3.3,1]]){ B.add(texBox(sw,.045,.26,1), W, sx,1.82,z0+.15); B.box(sw,.012,.012, M.brass, sx,1.795,z0+.285);
+        for (const bxx of [-.7,.7]) B.box(.025,.05,.1, M.blackMetal, sx+bxx*sw/1.4,1.78,z0+.07);
+        for (let k=0;k<6;k++){ const x = sx-sw/2+.3+k*(sw-.6)/5, t = (k+kind)%4;
+          if (t === 0){ put(B, cyl(.07,.055,.12,14), X.ceramic, x,1.905,z0+.15); for (let q=0;q<3;q++) put(B, cyl(.006,.006,.3+q*.05,4), X.potTerra, x+(q-1)*.025,2.08+q*.02,z0+.15, 0, 0, 0, (q-1)*.18); }
+          else if (t === 1){ for (let q=0;q<3;q++) put(B, bxg(.2-q*.02,.035,.15), [X.velvetWine,X.velvetGreen,X.leather][(q+k)%3], x,1.86+q*.036,z0+.15); put(B, sph(.04,1,1,1,8), M.brass, x,1.995,z0+.15); }
+          else if (t === 2){ put(B, cyl(.045,.04,.1,12), X.ceramicBlack, x,1.895,z0+.15); put(B, cyl(.045,.04,.1,12), X.lacquerWhite, x+.11,1.895,z0+.17); put(B, sph(.05,1,1,1,10), X.lacquerGreen, x-.1,1.9,z0+.15); }
+          else { put(B, cyl(.09,.07,.16,14), X.potTerra, x,1.925,z0+.15); put(B, sph(.11,1,.8,1,10), X.lacquerGreen, x,2.07,z0+.15); } } }
       wash(g, bxc,1.9,z0+.3, 7.8,3.0, 0, '#ffb768', .3);
       for (let k=0;k<5;k++) kPendant(g, B, bx0+1+k*1.7, 2.3, bz+.1, h, 'dome', .17);
-      /* 디스플레이 메뉴판: 바 뒤 벽에 넷을 쭉 나란히 (낮춘 선반 위) */
+      /* 디지털 사이니지: 바 뒤 벽에 넷을 나란히 (천장 선조명·보를 가리지 않는 높이). 사진 슬라이드와 메뉴 슬라이드가 번갈아 나오고 유리 반사가 비친다 */
+      const SW = 1.74, SH = 0.98, SY = 2.58;
+      const rr = n => { const v = Math.sin(n*127.1)*43758.5453; return v - Math.floor(v); };
+      const bokeh = (c2,x,y,w,h,k,c0,c1) => { const gr = c2.createLinearGradient(x,y,x+w,y+h); gr.addColorStop(0,c0); gr.addColorStop(1,c1); c2.fillStyle = gr; c2.fillRect(x,y,w,h);
+        for (let i=0;i<16;i++){ const cx = x+rr(i+k*9)*w, cy = y+rr(i+k*9+3)*h*.8, r = (.04+rr(i+k*9+5)*.09)*h, g2 = c2.createRadialGradient(cx,cy,0,cx,cy,r); g2.addColorStop(0,'rgba(255,225,170,.35)'); g2.addColorStop(1,'rgba(255,225,170,0)'); c2.fillStyle = g2; c2.beginPath(); c2.arc(cx,cy,r,0,TAU); c2.fill(); } };
+      const shadow = (c2,cx,cy,rx,ry) => { const g2 = c2.createRadialGradient(cx,cy,0,cx,cy,rx); g2.addColorStop(0,'rgba(0,0,0,.55)'); g2.addColorStop(1,'rgba(0,0,0,0)'); c2.save(); c2.translate(cx,cy); c2.scale(1,ry/rx); c2.translate(-cx,-cy); c2.fillStyle = g2; c2.beginPath(); c2.arc(cx,cy,rx,0,TAU); c2.fill(); c2.restore(); };
+      const ell = (c2,cx,cy,rx,ry,fill,rot=0) => { c2.save(); c2.translate(cx,cy); c2.rotate(rot); c2.scale(1,ry/rx); c2.fillStyle = fill; c2.beginPath(); c2.arc(0,0,rx,0,TAU); c2.fill(); c2.restore(); };
+      const lin = (c2,x0,y0,x1_,y1_,stops) => { const g2 = c2.createLinearGradient(x0,y0,x1_,y1_); stops.forEach(([o,c]) => g2.addColorStop(o,c)); return g2; };
+      /* 제품 사진 (그림으로 그린 사진 느낌): 라떼, 아이스커피, 에이드, 크루아상+케이크 */
+      const photo = (c2,kind,x,y,w,h) => { c2.save(); c2.beginPath(); c2.rect(x,y,w,h); c2.clip();
+        bokeh(c2,x,y,w,h,kind.length, kind === 'ade' ? '#3a4a2a' : '#4a2f1c', kind === 'ade' ? '#14180e' : '#17100a');
+        const cx = x+w*.5, cy = y+h*.56, r = Math.min(w,h)*.3;
+        ell(c2,cx,y+h*.86,w*.46,h*.1,lin(c2,x,0,x+w,0,[[0,'#5b3b22'],[.5,'#7a5230'],[1,'#4a2e1a']]));
+        if (kind === 'latte'){ shadow(c2,cx+r*.2,cy+r*1.15,r*1.8,r*.5); ell(c2,cx,cy+r*.95,r*1.65,r*.5,lin(c2,cx-r,0,cx+r,0,[[0,'#d8d4cc'],[.5,'#ffffff'],[1,'#c4c0b8']]));
+          c2.fillStyle = lin(c2,cx-r,0,cx+r,0,[[0,'#cfcac2'],[.35,'#ffffff'],[1,'#b9b4ab']]); c2.beginPath(); c2.moveTo(cx-r,cy); c2.quadraticCurveTo(cx-r*.95,cy+r*1.05,cx,cy+r*1.08); c2.quadraticCurveTo(cx+r*.95,cy+r*1.05,cx+r,cy); c2.fill();
+          ell(c2,cx,cy,r,r*.36,'#f4f1ea'); ell(c2,cx,cy+r*.02,r*.88,r*.31,lin(c2,cx,cy-r*.3,cx,cy+r*.3,[[0,'#5a3418'],[1,'#8b5a2e']]));
+          for (let i=0;i<6;i++) ell(c2,cx,cy+r*.12-i*r*.045,r*(.5-i*.06),r*(.14-i*.012),'rgba(248,236,214,.92)'); ell(c2,cx,cy-r*.1,r*.05,r*.18,'rgba(60,34,16,.7)');
+          c2.strokeStyle = '#e9e5dc'; c2.lineWidth = r*.16; c2.beginPath(); c2.arc(cx+r*1.02,cy+r*.42,r*.34,-1.3,1.3); c2.stroke(); ell(c2,cx-r*.55,cy+r*.5,r*.08,r*.4,'rgba(255,255,255,.5)',.2);
+          for (let i=0;i<3;i++){ c2.strokeStyle = 'rgba(255,255,255,.18)'; c2.lineWidth = r*.05; c2.beginPath(); c2.moveTo(cx-r*.2+i*r*.2,cy-r*.5); c2.bezierCurveTo(cx-r*.4+i*r*.2,cy-r*.9,cx+r*.1+i*r*.2,cy-r*1.1,cx-r*.1+i*r*.2,cy-r*1.5); c2.stroke(); } }
+        else if (kind === 'iced' || kind === 'ade'){ const gw = r*.95, gh = r*2.2, gx = cx-gw/2, gy = cy-gh*.5, liq = kind === 'iced' ? ['#8a5a34','#3b2012'] : ['#f2d24a','#d98a1a'];
+          shadow(c2,cx+r*.3,cy+gh*.5,r*1.2,r*.3); c2.fillStyle = 'rgba(255,255,255,.12)'; c2.beginPath(); c2.roundRect(gx,gy,gw,gh,gw*.12); c2.fill();
+          c2.fillStyle = lin(c2,0,gy+gh*.12,0,gy+gh,[[0,liq[0]],[1,liq[1]]]); c2.beginPath(); c2.roundRect(gx+gw*.06,gy+gh*.14,gw*.88,gh*.82,gw*.1); c2.fill();
+          for (let i=0;i<6;i++){ c2.save(); c2.translate(gx+gw*(.25+rr(i+4)*.5),gy+gh*(.2+rr(i+8)*.55)); c2.rotate(rr(i)*1.2); c2.fillStyle = 'rgba(255,255,255,.4)'; c2.beginPath(); c2.roundRect(-gw*.16,-gw*.16,gw*.32,gw*.32,gw*.06); c2.fill(); c2.strokeStyle = 'rgba(255,255,255,.6)'; c2.lineWidth = 2; c2.stroke(); c2.restore(); }
+          if (kind === 'ade'){ ell(c2,gx+gw*.9,gy+gh*.1,gw*.34,gw*.34,'#f6e36a'); ell(c2,gx+gw*.9,gy+gh*.1,gw*.27,gw*.27,'#f9f0a8'); }
+          c2.strokeStyle = '#d6443a'; c2.lineWidth = gw*.07; c2.beginPath(); c2.moveTo(cx+gw*.1,gy+gh*.9); c2.lineTo(cx+gw*.34,gy-gh*.12); c2.stroke();
+          c2.fillStyle = lin(c2,gx,0,gx+gw*.3,0,[[0,'rgba(255,255,255,.55)'],[1,'rgba(255,255,255,0)']]); c2.fillRect(gx+gw*.04,gy+gh*.05,gw*.22,gh*.88);
+          for (let i=0;i<14;i++){ ell(c2,gx+rr(i)*gw,gy+gh*(.2+rr(i+2)*.7),2.4,3,'rgba(255,255,255,.35)'); } }
+        else { shadow(c2,cx,cy+r*1.0,r*2.2,r*.45); ell(c2,cx,cy+r*.9,r*2.0,r*.62,lin(c2,cx-r*2,0,cx+r*2,0,[[0,'#cdc9c0'],[.5,'#f7f5ef'],[1,'#bdb9b0']]));
+          for (let i=-5;i<=5;i++){ const t = i/5, ang = t*1.05, px = cx-r*.7+Math.sin(ang)*r*1.0, py = cy+r*.38-Math.cos(ang)*r*.5, sz = (1-Math.abs(t)*.55)*r*.5; ell(c2,px,py,sz,sz*.72,lin(c2,0,py-sz,0,py+sz,[[0,'#f0b24f'],[.55,'#c97b22'],[1,'#8f4f14']]),ang); ell(c2,px-sz*.15,py-sz*.28,sz*.55,sz*.14,'rgba(255,240,200,.5)',ang); }
+          const kx = cx+r*.95, ky = cy+r*.5; c2.fillStyle = lin(c2,0,ky-r*.5,0,ky+r*.4,[[0,'#f4e3c0'],[.4,'#fff6e2'],[1,'#e8c898']]); c2.beginPath(); c2.moveTo(kx-r*.42,ky+r*.36); c2.lineTo(kx+r*.46,ky+r*.36); c2.lineTo(kx+r*.46,ky-r*.1); c2.lineTo(kx-r*.42,ky-r*.1); c2.fill();
+          c2.fillStyle = '#6a2b1c'; c2.fillRect(kx-r*.42,ky+r*.12,r*.88,r*.08); c2.fillStyle = '#d83a46'; c2.fillRect(kx-r*.42,ky-r*.03,r*.88,r*.05);
+          c2.fillStyle = lin(c2,0,ky-r*.5,0,ky-r*.1,[[0,'#fffaf0'],[1,'#f2dfb8']]); c2.beginPath(); c2.moveTo(kx-r*.42,ky-r*.1); c2.lineTo(kx-r*.2,ky-r*.4); c2.lineTo(kx+r*.68,ky-r*.4); c2.lineTo(kx+r*.46,ky-r*.1); c2.fill();
+          for (let i=0;i<3;i++){ ell(c2,kx-r*.05+i*r*.28,ky-r*.28,r*.09,r*.09,'#d62b3c'); ell(c2,kx-r*.08+i*r*.28,ky-r*.31,r*.03,r*.03,'rgba(255,255,255,.7)'); } }
+        c2.restore(); };
       const menus = [
-        ['COFFEE','커피',[['Espresso','3.5'],['Americano','4.0'],['Latte','5.0'],['Flat White','5.0'],['Cappuccino','5.0']]],
-        ['SPECIALTY','스페셜티',[['Pour Over','6.5'],['Cold Brew','5.5'],['Mocha','5.5'],['Affogato','6.0'],['Einspanner','6.5']]],
-        ['TEA & ADE','티 · 에이드',[['Earl Grey','5.0'],['Chamomile','5.0'],['Lemonade','5.5'],['Grapefruit Ade','6.0'],['Matcha Latte','6.0']]],
-        ['BAKERY','베이커리',[['Baguette','4.5'],['Croissant','4.0'],['Cheesecake','7.0'],['Tiramisu','7.0'],['Scone','3.5']]]
+        ['COFFEE','커피','latte','오늘의 라떼 5,000',[['Espresso','3,500'],['Americano','4,000'],['Latte','5,000'],['Flat White','5,000'],['Cappuccino','5,000']]],
+        ['SPECIALTY','스페셜티','iced','콜드브루 5,500',[['Pour Over','6,500'],['Cold Brew','5,500'],['Mocha','5,500'],['Affogato','6,000'],['Einspanner','6,500']]],
+        ['TEA & ADE','티 · 에이드','ade','레몬에이드 5,500',[['Earl Grey','5,000'],['Chamomile','5,000'],['Lemonade','5,500'],['Grapefruit Ade','6,000'],['Matcha Latte','6,000']]],
+        ['BAKERY','베이커리','bake','갓 구운 크루아상 4,000',[['Baguette','4,500'],['Croissant','4,000'],['Cheesecake','7,000'],['Tiramisu','7,000'],['Scone','3,500']]]
       ];
-      menus.forEach(([ti,kr,items],i) => { const mx = bx0+1.05+i*2.0;
-        B.box(1.9,.98,.05, DK, mx,3.1,z0+.04); B.box(1.94,.02,.06, M.brass, mx,3.6,z0+.045); B.box(1.94,.02,.06, M.brass, mx,2.6,z0+.045);
-        label(g, 1.82,.9, (c2,Wd,H)=>{
-          const gr = c2.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#1d1710'); gr.addColorStop(1,'#0e0b08'); c2.fillStyle = gr; c2.fillRect(0,0,Wd,H);
-          c2.fillStyle = '#c99a4a'; c2.fillRect(Wd*.06,H*.2,Wd*.88,2);
-          text(c2,ti,Wd*.06,H*.1,H*.11,'#e9d3a0',{f:F_EN,w:500,sp:H*.012,align:'left'}); text(c2,kr,Wd*.94,H*.1,H*.085,'#b9a98a',{align:'right'});
-          items.forEach(([n,pr],k) => { const y = H*.32+k*H*.13; text(c2,n,Wd*.06,y,H*.078,'#efe6d0',{align:'left'}); text(c2,pr,Wd*.94,y,H*.078,'#e0b968',{f:F_EN,align:'right'}); c2.fillStyle = 'rgba(233,211,160,.16)'; c2.fillRect(Wd*.06,y+H*.05,Wd*.88,1); });
-        }, mx,3.1,z0+.075, 0, 768); });
+      const slideHero = (c2,Wd,H,m) => { photo(c2,m[2],Wd*.36,0,Wd*.64,H); const gr = c2.createLinearGradient(Wd*.3,0,Wd*.62,0); gr.addColorStop(0,'#100c08'); gr.addColorStop(1,'rgba(16,12,8,0)'); c2.fillStyle = '#100c08'; c2.fillRect(0,0,Wd*.36,H); c2.fillStyle = gr; c2.fillRect(Wd*.3,0,Wd*.32,H);
+        text(c2,m[0],Wd*.05,H*.3,H*.14,'#f0dca8',{f:F_EN,w:600,sp:H*.012,align:'left'}); text(c2,m[1],Wd*.05,H*.47,H*.1,'#cbb996',{align:'left'}); c2.fillStyle = '#c99a4a'; c2.fillRect(Wd*.05,H*.56,Wd*.12,3);
+        text(c2,m[3],Wd*.05,H*.7,H*.075,'#efe6d0',{align:'left'}); text(c2,'NEW',Wd*.05,H*.86,H*.06,'#14100a',{f:F_EN,w:700,align:'left'}); };
+      const slideMenu = (c2,Wd,H,m) => { c2.fillStyle = lin(c2,0,0,0,H,[[0,'#1d1710'],[1,'#0c0907']]); c2.fillRect(0,0,Wd,H); photo(c2,m[2],Wd*.7,H*.1,Wd*.3,H*.8); c2.fillStyle = lin(c2,Wd*.62,0,Wd*.74,0,[[0,'#150f0a'],[1,'rgba(21,15,10,0)']]); c2.fillRect(Wd*.62,H*.1,Wd*.12,H*.8);
+        c2.fillStyle = '#c99a4a'; c2.fillRect(Wd*.06,H*.2,Wd*.6,2); text(c2,m[0],Wd*.06,H*.11,H*.1,'#e9d3a0',{f:F_EN,w:500,sp:H*.01,align:'left'}); text(c2,m[1],Wd*.66,H*.11,H*.07,'#b9a98a',{align:'right'});
+        m[4].forEach(([n,pr],k) => { const y = H*.33+k*H*.125; text(c2,n,Wd*.06,y,H*.068,'#efe6d0',{align:'left'}); text(c2,pr,Wd*.66,y,H*.068,'#e0b968',{f:F_EN,align:'right'}); c2.fillStyle = 'rgba(233,211,160,.18)'; c2.fillRect(Wd*.06,y+H*.045,Wd*.6,1); }); };
+      menus.forEach((m,i) => { const mx = bx0+1.0+i*(SW+.1)+(SW-1.74)/2, mz = z0+.075;
+        B.box(SW+.08,SH+.08,.05, DK, mx,SY,z0+.04); B.box(SW+.1,.014,.06, M.brass, mx,SY+SH/2+.045,z0+.045); B.box(SW+.1,.014,.06, M.brass, mx,SY-SH/2-.045,z0+.045);
+        const pxw = 960, pxh = Math.round(960*SH/SW), cA = canvas(pxw,pxh,(c2,Wd,H)=>slideHero(c2,Wd,H,m)), cB = canvas(pxw,pxh,(c2,Wd,H)=>slideMenu(c2,Wd,H,m)), tA = tex(cA), tB = tex(cB);
+        const mat = basic({ map:tA }); mat.toneMapped = false; plane(g, SW,SH, mat, mx,SY,mz, 0,0,0);
+        /* 반사: 비스듬한 빛줄기 + 위쪽 밝기 + 가장자리 어둡게 */
+        label(g, SW,SH, (c2,Wd,H)=>{ const d = c2.createLinearGradient(0,H,Wd,0); d.addColorStop(0,'rgba(255,255,255,0)'); d.addColorStop(.38,'rgba(255,255,255,0)'); d.addColorStop(.46,'rgba(255,240,215,.13)'); d.addColorStop(.52,'rgba(255,240,215,.04)'); d.addColorStop(.6,'rgba(255,240,215,.1)'); d.addColorStop(.68,'rgba(255,255,255,0)'); c2.fillStyle = d; c2.fillRect(0,0,Wd,H);
+          const v = c2.createLinearGradient(0,0,0,H); v.addColorStop(0,'rgba(255,235,205,.1)'); v.addColorStop(.35,'rgba(255,235,205,0)'); v.addColorStop(1,'rgba(0,0,0,.18)'); c2.fillStyle = v; c2.fillRect(0,0,Wd,H); c2.strokeStyle = 'rgba(255,255,255,.12)'; c2.lineWidth = 3; c2.strokeRect(1.5,1.5,Wd-3,H-3); }, mx,SY,mz+.004, 0, 512).renderOrder = 3;
+        plane(g, SW,SH, glass, mx,SY,mz+.008, 0,0,0);
+        wash(g, mx,SY-.9,z0+.6, SW+.5,1.6, 0, '#ffd9a8', .12);
+        let t = i*2.2; tickers.push({ zone:I, fn:dt => { t += dt; const want = (Math.floor(t/6)%2) ? tB : tA; if (mat.map !== want){ mat.map = want; mat.needsUpdate = true; } } }); });
 
       /* ══════ 앞 홀: 테이블 (바 앞, 통로 z=-11.3 양쪽) + 벽 쪽 벨벳 벤치 ══════ */
       const cafeTable = (x, z, n, start, top2=M.marbleDark) => { kTable(B, x, z, { r:.4, h:.74, top:top2, base:M.brass }); chairsAround(B, x, z, .78, n, { seat:X.velvetWine }, start); pool(g, x,z, 1.9,1.9, '#ffc68a', .26); kPendant(g, B, x, 2.1, z, h, 'cone', .2); };
@@ -103,39 +150,36 @@
       
       for (const wx of [-15.5,-12.0]) kWindow(g, wx, 1.7, z0+.04, 2.4, 1.9, 0, 'night');
 
-      /* ══════ 베이커리 진열장 (바 옆 ~ 입구 쪽 북쪽 벽, x -0.5 ~ 3.5): 빵을 가득 진열한 큰 유리 빵장 ══════ */
-      { const bx = -.45, ex2 = 3.5, len = ex2-bx, cxm = (bx+ex2)/2, zc = z0+.72, zf = zc+.4;
-        B.add(texBox(len,.78,.8,1.4), W, cxm,.39,zc); B.add(texBox(len+.06,.04,.86,1), M.brass, cxm,.8,zc); B.box(len,.02,.02, M.warm, cxm,.1,zf+.01);
-        for (let x=bx+.5; x<ex2-.2; x+=.9) B.box(.02,.6,.02, M.brass, x,.4,zf+.02);
-        /* 유리 진열부: 세 단 선반 */
-        B.box(len,.03,.78, CH, cxm,2.0,zc); B.box(len,.05,.8, W, cxm,2.07,zc);
-        for (const xe of [bx,ex2]) B.box(.03,1.2,.78, CH, xe,1.4,zc);
-        B.add(texBox(len,1.2,.01,1), glass, cxm,1.4,zf); B.add(texBox(len,1.2,.01,1), glass, cxm,1.4,zc-.4);
-        for (let k=0;k<4;k++) B.box(len-.04,.015,.7, glass, cxm,.9+k*.3,zc);
-        B.box(len-.1,.02,.03, M.warm, cxm,1.95,zf-.08); B.box(len-.1,.02,.03, M.warm, cxm,1.65,zf-.08);
-        pool(g, cxm,zf+.9, len,1.0, '#ffbf78', .34);
+      /* ══════ 베이커리 쇼케이스 (북쪽 벽, 바 옆 ~ 입구 쪽, x -0.45 ~ 3.5): 참고 사진처럼 유리 칸마다 금빛 트레이를 계단식으로 놓고 종류별로 담는다 ══════ */
+      { const bx = -.45, ex2 = 3.5, len = ex2-bx, cxm = (bx+ex2)/2, zc = z0+.62, zf = zc+.4, NB = 5, sw = len/NB, TA = .14;
+        const trayM = X.brassBrushed, tagM = X.paper;
         const crumb = [X.potTerra, X.leather, X.velvetMustard, X.leatherCream, X.potTerra], dough = [X.leatherCream, X.velvetMustard, X.potTerra];
-        /* 종류별 구역: 바게트 · 식빵·둥근 빵 · 크루아상·페이스트리 · 케이크 · 샌드위치·쿠키 — 한 구역에는 한 종류만 모아 둔다 */
-        const secs = ['바게트','깜파뉴','크루아상','케이크','샌드위치'], sw = (len-.1)/secs.length;
-        secs.forEach((nm,si) => {
-          const sx0 = bx+.05+si*sw, scx = sx0+sw/2;
-          if (si) B.box(.02,1.2,.7, CH, sx0,1.4,zc);                                                   // 구역 칸막이
-          label(g, sw*.8,.13, (c2,Wd,H)=>text(c2,nm,Wd/2,H/2,H*.62,'#f1e2c0',{sp:H*.1}), scx,.55,zf+.012, 0, 512);
-          for (let sh=0; sh<4; sh++){ const y = .92+sh*.3;
-            for (let x=sx0+.2, k=0; x<sx0+sw-.12; k++){
-              const z = zc+((k*7)%5-2)*.03;
-              if (si === 0){ put(B, cyl(.034,.03,.5,8), crumb[k%2 ? 0 : 1], x,y+.035,z-.12, 0, 0, 0, PI/2); put(B, cyl(.034,.03,.5,8), crumb[k%2 ? 1 : 0], x,y+.035,z+.1, 0, 0, 0, PI/2); x += .2; if (x > sx0+sw-.3) break; }
-              else if (si === 1){ put(B, sph(.12,1,.62,1,12), crumb[(k+sh)%2 ? 0 : 1], x,y+.08,z); put(B, sph(.05,1,.3,1,8), dough[0], x,y+.13,z); x += .27; }
-              else if (si === 2){ for (let q=0;q<2;q++) put(B, sph(.065,1.6,.75,1,8), q ? crumb[0] : crumb[1], x,y+.05,z+(q-.5)*.14, 0, .15*(q-.5)); x += .24; }
-              else if (si === 3){ put(B, cyl(.13,.13,.015,18), M.brass, x,y+.01,z); put(B, cyl(.11,.11,.08,18), [X.lacquerWhite,X.velvetWine,X.velvetMustard][(k+sh)%3], x,y+.055,z); put(B, sph(.03,1,.8,1,6), X.velvetWine, x,y+.11,z); x += .27; }
-              else { put(B, bxg(.2,.07,.14), dough[(k+sh)%3], x,y+.045,z); put(B, bxg(.2,.012,.14), X.paper, x,y+.01,z); x += .24; }
-            } } });
+        /* 뒷면·밑받침·금속 틀 */
+        B.add(texBox(len,1.6,.02,1), DK, cxm,1.65,z0+.03);
+        B.add(texBox(len,.85,.8,1.4), X.tileDark, cxm,.425,zc); B.box(len+.04,.05,.84, DK, cxm,.87,zc); B.box(len,.02,.02, M.warm, cxm,.1,zf+.01);
+        for (let i=0;i<=NB;i++){ const x = bx+i*sw; B.box(.05,1.55,.05, DK, x,1.62,zf); B.box(.05,1.55,.05, DK, x,1.62,zc-.4+.06); }
+        B.box(len+.05,.04,.05, DK, cxm,2.4,zf); B.box(len+.05,.04,.05, DK, cxm,.9,zf); B.box(len+.05,.03,.8, glass, cxm,2.09,zc);
+        for (const xe of [bx,ex2]) B.add(texBox(.008,1.5,.8,1), glass, xe,1.62,zc);
+        for (let i=0;i<NB;i++) B.add(texBox(sw-.06,1.2,.008,1), glass, bx+(i+.5)*sw,1.45,zf);
+        /* 윗 간판: 어두운 금속 띠에 불 들어오는 글자 */
+        B.box(len+.12,.5,.94, M.slatGrey, cxm,2.62,zc+.02); B.box(len+.12,.02,.96, M.brass, cxm,2.88,zc+.02); B.box(len-.1,.02,.05, M.warm, cxm,2.35,zf-.1);
+        label(g, len-.2,.4, (c2,Wd,H)=>{ c2.save(); c2.shadowColor = 'rgba(255,214,150,.9)'; c2.shadowBlur = H*.25; text(c2,'BAKERY',Wd*.3,H*.5,H*.6,'#fff3d6',{f:F_EN,w:600,sp:H*.1}); c2.restore(); text(c2,'매일 아침 구운 빵과 케이크',Wd*.74,H*.5,H*.26,'#ffe9bd',{sp:H*.04}); }, cxm,2.62,zf+.075, 0, 1536);
+        pool(g, cxm,zf+.8, len,1.0, '#ffbf78', .3); wash(g, cxm,1.7,zf+.5, len+.4,2.4, 0, '#ffb768', .24);
+        const secs = [['바게트','4,500'],['깜파뉴','6,000'],['크루아상','4,000'],['케이크','7,500'],['샌드위치','6,500']];
+        secs.forEach(([nm,pr],si) => { const sx = bx+(si+.5)*sw;
+          for (let t=0;t<3;t++){ const yT = .98+t*.37;
+            put(B, bxg(sw-.12,.02,.52), trayM, sx,yT,zc, 0, TA); B.box(sw-.12,.035,.015, trayM, sx,yT-.045,zc+.255);
+            B.box(sw-.1,.02,.03, M.warm, sx,yT+.34,zc+.12);
+            for (let row=0;row<2;row++){ const zi = zc+.12-row*.2, yi = yT+.011 - (zi-zc)*Math.sin(TA);
+              for (let x=sx-sw/2+.12, k=row+t; x<sx+sw/2-.1; k++){ const z = zi+((k*7)%5-2)*.012;
+                if (si === 0){ put(B, cyl(.032,.028,.46,8), crumb[(k+row)%2 ? 0 : 1], x,yi+.04,z, 0, 0, 0, PI/2+((k%3)-1)*.06); put(B, cyl(.03,.026,.44,8), crumb[1], x,yi+.04,z+.07*0, 0, 0, 0, PI/2); x += .22; if (x > sx+sw/2-.28) break; }
+                else if (si === 1){ put(B, sph(.11,1,.62,1,12), crumb[(k+t)%2 ? 0 : 1], x,yi+.07,z); for (let q=0;q<3;q++) put(B, bxg(.1,.006,.008), dough[0], x-.04+q*.04,yi+.12,z, 0, 0, .3*(q-1)); x += .25; }
+                else if (si === 2){ for (let q=0;q<2;q++) put(B, sph(.062,1.6,.75,1,8), q ? crumb[0] : crumb[1], x,yi+.05+q*.035,z, (k%3)*.4, 0, .1*(q-.5)); x += .17; }
+                else if (si === 3){ put(B, cyl(.1,.1,.012,18), tagM, x,yi+.008,z); put(B, cyl(.085,.085,.07,18), [X.lacquerWhite,X.velvetWine,X.velvetMustard,X.leather][(k+t)%4], x,yi+.05,z); put(B, sph(.03,1,.8,1,6), X.velvetWine, x,yi+.1,z); x += .22; }
+                else { put(B, bxg(.17,.06,.11), dough[(k+t)%3], x,yi+.04,z); put(B, bxg(.17,.008,.11), X.potTerra, x,yi+.075,z); put(B, bxg(.17,.012,.11), X.lacquerGreen, x,yi+.065,z, 0); x += .2; } } }
+            B.box(.2,.08,.01, tagM, sx,yT-.015,zc+.285, 0, TA*.4); }
+          label(g, sw*.8,.12, (c2,Wd,H)=>{ c2.fillStyle = '#faf6ee'; c2.fillRect(0,0,Wd,H); text(c2,nm+'  '+pr+'원',Wd/2,H/2,H*.58,'#2a2018',{}); }, sx,.935,zf+.012, 0, 512); });
       }
-      /* 빵장 위 벽: 바구니 선반, 간판, 벽등 */
-      for (const [yy,n] of [[2.35,9],[2.95,8]]){ B.add(texBox(4.2,.05,.34,1), W, 1.5,yy,z0+.2);
-        for (let k=0;k<n;k++){ const x = -.2+k*.46; put(B, cyl(.12,.09,.12,14), X.rattan || X.potTerra, x,yy+.09,z0+.24); put(B, sph(.1,1,.55,1,10), k%2 ? X.leatherCream : X.potTerra, x,yy+.16,z0+.24); if (k%3 === 0) put(B, cyl(.028,.025,.5,8), X.potTerra, x+.12,yy+.34,z0+.2, 0, 0, 0, .12); } }
-      label(g, 3.0,.5, (c2,Wd,H)=>{ text(c2,'BAKERY',Wd/2,H*.42,H*.5,'#e9d3a0',{f:F_EN,w:400,sp:H*.16}); text(c2,'매일 아침 구운 빵과 케이크',Wd/2,H*.9,H*.2,'#cfc6b4',{sp:H*.04}); }, 1.5,3.3,z0+.05, 0, 1280);
-      wash(g, 1.5,2.4,z0+.4, 4.6,2.6, 0, '#ffb768', .3);
       /* 입구 왼쪽(남쪽) 코너: 원두·굿즈 진열대, 벤치, 우산꽂이, 큰 화분 */
       kShelf(g, B, x1-.28, 0, -6.9, 2.4, 2.5, .34, 5, W, ['bottles','cups','books','vases','cups'], -PI/2);
       B.add(texBox(.5,.5,1.8,1), X.velvetGreen, x1-.35,.25,-9.0); B.add(texBox(.2,.5,1.8,1), X.velvetGreen, x1-.12,.55,-9.0);

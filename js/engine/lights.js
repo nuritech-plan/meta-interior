@@ -12,8 +12,8 @@ const LOBBY_LIGHT = { exp:.98, hemi:1.05, spot:30, l:[[-1,6.4,1.5,'#fff0dc',60,2
 function stopLight(st){
   if (st.hall === 0) return LOBBY_LIGHT;
   const m = MOOD[st.hall], [x,z,yawDeg] = st.cam, yaw = yawDeg*DEG, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), at = (f,r,y,n) => [x+fx*f+rx*r, y, z+fz*f+rz*r, m.c[n], m.k[n], n ? 9 : 12];
-  const d = st.dim || 1;                                                                // 벽 가까이에서 보는 지점은 빛을 줄인다
-  const l = [at(2.6,0,2.7,0), at(6,3.4,2.5,1), at(6,-3.4,2.5,2), at(9,0,2.3,3)]; l.forEach(q => q[4] *= d);
+  const d = st.dim || 1;                                                                // 벽 가까이에서 보는 지점: 빛을 문간 쪽에서 약하게 비춘다 (벽이 하얗게 날아가지 않게)
+  const l = d < 1 ? [at(.6,0,3.0,0), at(2.4,2.0,2.8,1), at(2.4,-2.0,2.8,2), at(.4,0,2.2,3)] : [at(2.6,0,2.7,0), at(6,3.4,2.5,1), at(6,-3.4,2.5,2), at(9,0,2.3,3)]; l.forEach(q => q[4] *= d < 1 ? d*1.3 : 1);
   return { exp:m.exp, hemi:m.hemi*(d < 1 ? .85 : 1), spot:0, l };
 }
 const LIGHTS = STOPS.map(stopLight);

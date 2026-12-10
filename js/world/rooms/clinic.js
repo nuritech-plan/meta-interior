@@ -135,7 +135,7 @@
         B.box(w-.2,.03,.05, M.brass, c,3.5,z0+.06); B.box(w-.2,.03,.05, M.brass, c,.12,z0+.06);
         B.add(texBox(w-.5,.012,2.7,1.6), T.rug, c,.01,-36.6);
         kCurtain(B, c-1.0,ZN+.1, 0, .8, 0, 2.8, T.wall);
-        wash(g, c,1.9,z0+.4, 3.2,3.0, 0, T.glow, .24); pool(g, c,-36.5, 3.6,2.6, T.glow, .22);
+        wash(g, c,1.9,z0+.4, 3.2,3.0, 0, T.glow, .13); pool(g, c,-36.5, 3.6,2.6, T.glow, .12);
         if (k % 2 === 0) kChandelier(g, c, -36.4, h, [{ r:.4+.05*(k/2), dy:.3, n:6+k }], 2); else kPendant(g, B, c, 2.5, -36.5, h, ['globe','dome','cone'][(k-1)/2], .22);
         if (k === 0){                                                                           // 샌드: 벽 소파 + 협탁
           kSofa(B, c, zb, 0, 2.3, .95, T.sofa, { back:.5 }); kPillow(B, c-.5,.7,zb-.1, 0, .4,.4, T.acc, -.18); kPillow(B, c+.6,.7,zb-.1, 0, .4,.4, X.brownLinen, -.18);
@@ -166,29 +166,38 @@
       });
 
       /* ══════ 시술실 (복도 남쪽, z -32.2 ~ -24.6) ══════ */
+      /* 방마다 색 테마가 다르다: 벽 덮개(뒷벽·앞벽·동쪽 벽), 침대 천, 러그 */
+      const rth = [ { wall:X.velvetSand,  bed:X.brownLinenDark, rug:X.carpetGrey },
+                    { wall:X.velvetGreen, bed:X.leatherCream,   rug:X.brownLinenDark },
+                    { wall:X.velvetWine,  bed:X.leatherBlack,    rug:X.carpetGrey },
+                    { wall:X.velvetNavy,  bed:X.velvetSand,      rug:X.chevronGrey } ];
+      rooms.forEach((r,i) => { const T = rth[i], c = r.c, ww = E[i]-E[i+1];
+        B.add(texBox(ww-.2,3.4,.05,1.6), T.wall, c,1.8,RB-.13); B.add(texBox(.05,3.4,RB-ZS-.2,1.6), T.wall, E[i]-.14,1.8,(ZS+RB)/2);
+        for (const sg of [-1,1]) B.add(texBox((ww-2.6)/2-.1,3.4,.05,1.6), T.wall, c+sg*(1.3+(ww-2.6)/4),1.8,ZS+.13);
+        B.box(ww-.2,.03,.05, M.brass, c,3.5,RB-.14); B.box(ww-.2,.03,.05, M.brass, c,.12,RB-.14); });
       const OZ = -6.4, Z = v => v + OZ;
       const lampDisc = (x,z) => { const lamp = new THREE.Group(); lamp.position.set(x,2.9,z); g.add(lamp); mesh(lamp, cyl(.32,.32,.05,28), M.chrome); mesh(lamp, cyl(.27,.27,.01,28), M.white, 0,-.03,0); halo(g, x,2.8,z, 1.1, '#ffe3bf', .22); put(B, cyl(.012,.012,h-2.9,6), M.brass, x,(2.9+h)/2,z); };
-      { const r = rooms[0], c = r.c; B.add(texBox(6.0,.012,5.6,1.6), X.carpetGrey, c,.008,Z(-22.0));
-        vanity(c, 5.4, RB, -1); bed(c+.3,Z(-22.4), PI/2); pool(g, c+.3,Z(-22.4), 3.6,3.8, '#ffd29a', .4); lampDisc(c+.3,Z(-22.4));
+      { const r = rooms[0], c = r.c; B.add(texBox(6.0,.012,5.6,1.6), rth[0].rug, c,.008,Z(-22.0));
+        vanity(c, 5.4, RB, -1); bed(c+.3,Z(-22.4), PI/2, rth[0].bed); pool(g, c+.3,Z(-22.4), 3.6,3.8, '#ffd29a', .4); lampDisc(c+.3,Z(-22.4));
         woodChair(c+2.6,Z(-23.2), c+.3,Z(-22.4)); woodChair(c+2.6,Z(-21.6), c+.3,Z(-22.4)); kTable(B, c+3.0,Z(-22.4), { r:.26, h:.5, top:W, base:M.blackMetal }); bowl(c+3.0,Z(-22.4),.5);
         kPlant(g, c-2.9,Z(-24.4), 1.2, 'palm', X.potBlack); kPlant(g, c+3.0,Z(-19.2)-.5, 1.0, 'ficus', X.potBlack);
         slatsX(E[1]+.08, 1, Z(-25.2), Z(-18.4), .1, 3.4); kPaint(g, c, 2.5, ZS+.19, 0, 1.4, .9, 1);
         pool(g, c,Z(-22.0), 6.4,6.0, '#ffd9a8', .24); kChandelier(g, c, Z(-21.0), h, [{ r:.55, dy:.4, n:8 },{ r:.3, dy:.6, n:4 }], 3); }
-      { const r = rooms[1], c = r.c; B.add(texBox(6.0,.012,5.6,1.6), X.carpetGrey, c,.008,Z(-22.0));
-        vanity(c, 5.4, RB, -1); bed(c-.5,Z(-23.6), PI/2); bed(c-.5,Z(-21.2), PI/2, X.brownLinenDark); lampDisc(c-.5,Z(-22.4));
-        kCurtain(B, c-1.6,Z(-22.4), PI/2, 3.8, 0, 2.8, X.brownLinenDark);
+      { const r = rooms[1], c = r.c; B.add(texBox(6.0,.012,5.6,1.6), rth[1].rug, c,.008,Z(-22.0));
+        vanity(c, 5.4, RB, -1); bed(c-.5,Z(-23.6), PI/2, rth[1].bed); bed(c-.5,Z(-21.2), PI/2, rth[1].bed); lampDisc(c-.5,Z(-22.4));
+        kCurtain(B, c-1.6,Z(-22.4), PI/2, 3.8, 0, 2.8, rth[1].wall);
         woodChair(c+2.4,Z(-23.4), c-.5,Z(-23.0)); woodChair(c+2.4,Z(-21.4), c-.5,Z(-21.6)); kTable(B, c+2.9,Z(-22.4), { r:.26, h:.5, top:W, base:M.blackMetal }); teaSet(c+2.9,.5,Z(-22.4));
         kPlant(g, c+3.0,Z(-19.2)-.5, 1.1, 'palm', X.potBlack); kPlant(g, c-3.0,Z(-24.4), 1.0, 'ficus', X.potBlack); kPaint(g, c, 2.5, ZS+.19, 0, 1.4, .9, 3);
         slatsX(E[2]+.08, 1, Z(-25.2), Z(-18.4), .1, 3.4);
         pool(g, c,Z(-22.0), 6.4,6.0, '#ffd9a8', .24); kChandelier(g, c, Z(-21.0), h, [{ r:.55, dy:.4, n:8 },{ r:.3, dy:.6, n:4 }], 3); }
-      { const r = rooms[2], c = r.c; B.add(texBox(6.0,.012,5.6,1.6), X.carpetGrey, c,.008,Z(-22.0));
-        vanity(c, 5.4, RB, -1); bed(c+.4,Z(-22.4), PI/2, X.brownLinenDark); lampDisc(c+.4,Z(-22.4));
+      { const r = rooms[2], c = r.c; B.add(texBox(6.0,.012,5.6,1.6), rth[2].rug, c,.008,Z(-22.0));
+        vanity(c, 5.4, RB, -1); bed(c+.4,Z(-22.4), PI/2, rth[2].bed); lampDisc(c+.4,Z(-22.4));
         woodChair(c-2.4,Z(-23.4), c+.4,Z(-22.4)); woodChair(c-2.4,Z(-21.4), c+.4,Z(-22.4)); kTable(B, c-2.9,Z(-22.4), { r:.26, h:.5, top:M.brass, base:M.blackMetal }); teaSet(c-2.9,.5,Z(-22.4));
         kPlant(g, c+3.0,Z(-19.2)-.5, 1.1, 'ficus', X.potBlack); kPlant(g, c-3.0,Z(-24.4), 1.0, 'palm', X.potBlack); kPaint(g, c, 2.5, ZS+.19, 0, 1.4, .9, 2);
         slatsX(E[3]+.08, 1, Z(-25.2), Z(-18.4), .1, 3.4);
         pool(g, c,Z(-22.0), 6.4,6.0, '#ffd9a8', .24); kChandelier(g, c, Z(-21.0), h, [{ r:.55, dy:.4, n:8 },{ r:.3, dy:.6, n:4 }], 3); }
-      { const r = rooms[3], c = r.c; B.add(texBox(6.8,.012,5.6,1.6), X.carpetGrey, c,.008,Z(-22.0));
-        bed(c+.5,Z(-23.4), PI/2, X.brownLinenDark); bed(c+.5,Z(-21.2), PI/2, X.brownLinen); kTable(B, c+.5,Z(-22.3), { r:.28, h:.5, top:W, base:M.brass }); teaSet(c+.5,.5,Z(-22.3)); diffuser(c+.7,.5,Z(-22.2));
+      { const r = rooms[3], c = r.c; B.add(texBox(6.8,.012,5.6,1.6), rth[3].rug, c,.008,Z(-22.0));
+        bed(c+.5,Z(-23.4), PI/2, rth[3].bed); bed(c+.5,Z(-21.2), PI/2, rth[3].bed); kTable(B, c+.5,Z(-22.3), { r:.28, h:.5, top:W, base:M.brass }); teaSet(c+.5,.5,Z(-22.3)); diffuser(c+.7,.5,Z(-22.2));
         kWindow(g, x0+.06, 2.0, Z(-22.0), 4.6, 1.8, PI/2, 'day'); kSofa(B, x0+.8,Z(-22.0), PI/2, 3.6, .8, X.boucle, { back:.4 });
         slatsZ(RB, -1, c-3.0, c+3.0, .1, 3.4); kPaint(g, c, 2.5, ZS+.19, 0, 1.4, .9, 0);
         kFloorLamp(g, B, c+3.1,Z(-24.5), 1.6); kFloorLamp(g, B, c+3.1,Z(-19.4)-.5, 1.6); kPlant(g, c+2.9,Z(-22.3), 1.2, 'ficus', X.potBlack);
