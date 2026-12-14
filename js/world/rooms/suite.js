@@ -9,7 +9,7 @@
     en:'HOTEL SUITE', name:'5성급 스위트룸 쇼룸',
     stops:[
       { name:'스위트 거실', cam:[2.5, dz, 90] },
-      { name:'위스키 바', cam:[-1.4,-57.6, -90] },
+      { name:'위스키 바', cam:[-1.2,-56.65, -90] },
       { name:'침실', cam:[-7.15, BED_Z, 90] },
       { name:'욕실 · 욕조', room:true, cam:[-8.5,-67.2, 28] },
       { name:'드레싱룸', room:true, cam:[-2.0,-71.5, 0] }
@@ -19,12 +19,12 @@
       if (j >= k) return null;
       const T = [[2.4,-67.0,10],[1.7,-69.1,60],[-.2,-69.3,90],[-1.8,-69.4,30],[-2.0,-71.5,0]];            // 거실 동쪽 벽을 따라 드레싱룸 문으로
       const P = {
-        '0_1':[[2.5,dz,90],[2.3,-63.0,150],[1.8,-60.6,175],[0.6,-58.9,-120],[-1.4,-57.6,-90]],
+        '0_1':[[2.5,dz,90],[2.3,-63.0,150],[1.8,-60.6,175],[0.6,-58.9,-120],[-1.2,-56.65,-90]],
         '0_2':[[2.5,dz,90],[1.6,-61.0,62],[-.4,-58.3,72],[-4.0,-58.5,85],[-7.15,BED_Z,90]],
-        '1_2':[[-1.4,-57.6,-90],[-2.3,-58.5,-30],[-3.0,-59.2,50],[-4.8,-60.2,85],[-7.15,BED_Z,90]],
+        '1_2':[[-1.2,-56.65,-90],[-2.3,-58.5,-30],[-3.0,-59.2,50],[-4.8,-60.2,85],[-7.15,BED_Z,90]],
         '2_3':[[-7.15,BED_Z,90],[-8.4,-62.4,40],[-8.5,-63.8,10],[-8.5,-65.4,0],[-8.5,-67.2,28]],
         '0_4':[[2.5,dz,90], ...T],
-        '1_4':[[-1.4,-57.6,-90],[1.0,-58.6,-45],[2.3,-61.0,-10], ...T],
+        '1_4':[[-1.2,-56.65,-90],[1.0,-58.6,-45],[2.3,-61.0,-10], ...T],
         '2_4':[[-7.15,BED_Z,90],[-5.4,-62.6,25],[-5.0,-67.0,10],[-3.0,-69.3,45],[-2.0,-70.4,0],[-2.0,-71.5,0]]
       };
       if (k === 4) return j === 3 ? join(rev(P['2_3']), P['2_4']) : P[j+'_4'];
@@ -555,11 +555,11 @@
           Lf(bxg(.5,.015,.48), white, 0,.58,0); Lf(bxg(.46,.045,.14), M.blackMetal, 0,1.72,-.05); for (let k=0;k<5;k++) Lf(cyl(.008,.008,.06,6), M.blackMetal, -.17+k*.085,1.67,-.05);
           Lf(bxg(.5,.012,.05), M.warm, 0,1.8,.02);
           /* 옷은 옆으로 건다: 어깨선이 안쪽 깊이 방향이라 앞에서 보면 옆면만 보인다. 가운데 원피스 · 은색 밍크코트 · 갈색 신사 정장 */
-          const gx = X0+.05*K, RY = 1.72*K;
-          if (i === 0) garment('dress', gx, RY, z, 0, 3, clothMat(X.velvetWine));
-          else if (i === 1){ const mink = std({ color:'#5e4333', roughness:.97 }); mink.side = THREE.DoubleSide; garment('coat', gx, RY, z, 0, 5, mink); }
-          else { const suit = clothMat(X.tweedDark), Lt = frameOf(B, gx, z, 0); garment('jacket', gx, RY, z, 0, 7, suit);
-            for (const sx of [-1,1]) Lt(cyl(.09,.08,.95,10), suit, sx*.09,RY-.7,0); Lt(bxg(.34,.03,.07), M.brass, 0,RY-.2,0); }
+          const gx = X0+.05*K, RY = 1.72*K, SC = 1.12;          // 옷은 스타일러 안쪽 폭(약 .73m)에 맞는 최대 크기로
+          if (i === 0) garment('dress', gx, RY, z, 0, 3, clothMat(X.velvetWine), SC);
+          else if (i === 1){ const mink = std({ color:'#5e4333', roughness:.97 }); mink.side = THREE.DoubleSide; garment('coat', gx, RY, z, 0, 5, mink, SC); }
+          else { const suit = clothMat(X.tweedDark), Lt = frameOf(B, gx, z, 0); garment('jacket', gx, RY, z, 0, 7, suit, SC);
+            for (const sx of [-1,1]) Lt(cyl(.09*SC,.08*SC,.95*SC,10), suit, sx*.09*SC,RY-.7*SC-.1,0); Lt(bxg(.34*SC,.03,.07*SC), M.brass, 0,RY-.2*SC-.05,0); }
           const hx = -.31, hz = .31, cxl = hx+.31*Math.cos(th), czl = hz+.31*Math.sin(th), wx = X0 - czl*K, wz3 = z + cxl*K, Ld = KS(frameOf(B, wx, wz3, Ys-th));
           Ld(bxg(.62,1.82,.04), body, 0,.98,0); Ld(bxg(.58,1.76,.012), white, 0,.98,-.027); Ld(bxg(.42,.46,.02), white, 0,1.3,-.04); Ld(bxg(.1,.15,.01), X.ceramicBlack, 0,1.3,-.052); Ld(bxg(.34,.05,.03), white, 0,.85,-.045);
           halo(g, X0-.6,1.5,z, 1.8, '#ffffff', .16); pool(g, X0-1.1,z, 2.0,2.0, '#ffe8c8', .14); });
