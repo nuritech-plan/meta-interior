@@ -11,7 +11,9 @@
   const PE = [-4.0, -9.0, -13.4, -17.8, -22.2, -26.6, x0];          // 대기실 칸 경계
   const pods = []; for (let i=0;i<6;i++) pods.push((PE[i]+PE[i+1])/2);
   /* 대기실마다 색 테마가 다르다 (분위기는 같은 브라운 스파) */
-  const themes = [
+  /* 재질은 방을 지을 때(build) 만들어지므로, 색 테마는 그때 불러온다. 파일을 읽는 시점에 쓰면 모두 비어 있어 벽·소파가 하얗게 나온다 */
+  const THEME_NM = ['샌드','포레스트','와인','미드나잇','앰버','차콜'];
+  const makeThemes = () => [
     { nm:'샌드',     wall:X.brownLinen,   rug:X.carpetGrey,     sofa:X.velvetSand,   acc:X.velvetMustard, glow:'#ffd9a8' },
     { nm:'포레스트', wall:X.velvetGreen,  rug:X.brownLinenDark, sofa:X.leatherCream, acc:X.velvetSand,    glow:'#e6efc4' },
     { nm:'와인',     wall:X.velvetWine,   rug:X.carpetGrey,     sofa:X.leatherBlack, acc:X.velvetMustard, glow:'#ffc6a8' },
@@ -20,7 +22,7 @@
     { nm:'차콜',     wall:X.tweedDark,    rug:X.carpetGrey,     sofa:X.leatherBlack, acc:X.leatherOrange, glow:'#ffe0c8' }
   ];
   /* 관람 지점: 방·대기실마다 하나. 복도를 따라 동쪽에서 서쪽 순서로 (대기실은 복도 북쪽 가까이에서 북쪽을, 방은 남쪽 가까이에서 남쪽을 본다) */
-  const spots = pods.map((c,k) => ({ x:c, name:'대기실 '+(k+1)+' · '+themes[k].nm, cam:[c, CZ-.8, 0], lt:[[c,3.4,-36.5,0,5.0,9],[c,2.8,-33.6,1,2.4,6],[c-1.2,2.6,-37.2,2,2.2,6],[c+1.2,2.6,-37.2,3,2.2,6]] }))
+  const spots = pods.map((c,k) => ({ x:c, name:'대기실 '+(k+1)+' · '+THEME_NM[k], cam:[c, CZ-.8, 0], lt:[[c,3.4,-36.5,0,5.0,9],[c,2.8,-33.6,1,2.4,6],[c-1.2,2.6,-37.2,2,2.2,6],[c+1.2,2.6,-37.2,3,2.2,6]] }))
     .concat(rooms.map(r => ({ x:r.c, name:r.n, cam:[r.c, CZ+.4, 180], lt:[[r.c,3.4,-30.0,0,7.0,11],[r.c-1.9,3.0,-27.4,1,4.5,8],[r.c+1.9,3.0,-27.4,2,4.5,8],[r.c,3.0,-33.6,3,2.5,7]] }))).sort((p,q) => q.x - p.x);
   HALLS[I] = {
     en:'PRIVATE SKIN SPA', name:'VIP 피부과 쇼룸',
@@ -36,6 +38,7 @@
     enter:[[3.9,dz,90],[2.5,dz,90]],
     facade:{ mat:() => M.walnutDark, trim:() => M.brass, tag:'SKIN SPA', tagKr:'VIP 피부과' },
     build(g){
+      const themes = makeThemes();
       /* 대기실·시술실 조명: 다른 파일(lights.js, paths.js)에 기대지 않고 여기서 직접 정한다 */
       { const COL = ['#ffc890','#ffd2a0','#ffbf88','#ffd9b0'], base = HALL_FIRST[I];
         HALLS[I].stops.forEach((st,j) => { const L = typeof LIGHTS !== 'undefined' && LIGHTS[base+j]; if (st.lt && L){ L.l = st.lt.map(q => [q[0],q[1],q[2],COL[q[3]],q[4],q[5]]); L.hemi = .5; L.exp = 1.0; } }); }
@@ -52,8 +55,9 @@
       for (let i=1;i<=3;i++) partition(B, X.suede, [E[i],ZS],[E[i],RB], { t:.16, h });
       for (let i=1;i<=5;i++) partition(B, X.suede, [PE[i],z0],[PE[i],ZN], { t:.16, h });
       B.box(.08,h,.32, M.brass, -.2,h/2,SCR);
-      for (const c of pods) for (const sg of [-1,1]) B.box(.05,h,.24, M.brass, c+sg*1.3,h/2,ZN);          // 문 기둥만 세운다 (문 위에는 아무것도 없다)
-      for (const r of rooms) for (const sg of [-1,1]) B.box(.05,h,.24, M.brass, r.c+sg*1.3,h/2,ZS);
+      /* 문틀: 황동 기둥과 천장에 붙은 윗틀. 문 위를 가리는 벽은 없다 */
+      for (const c of pods){ for (const sg of [-1,1]) B.box(.12,h,.26, M.brass, c+sg*1.36,h/2,ZN); B.box(2.84,.14,.26, M.brass, c,h-.07,ZN); }
+      for (const r of rooms){ for (const sg of [-1,1]) B.box(.12,h,.26, M.brass, r.c+sg*1.36,h/2,ZS); B.box(2.84,.14,.26, M.brass, r.c,h-.07,ZS); }
       for (const r of rooms) label(g, 1.2,.22, (c2,Wd,H)=>text(c2,r.n,Wd/2,H/2,H*.55,'#ecd9ae',{sp:H*.12}), r.c+1.9, 1.7, ZS-.115, PI);   // 문 옆 이름판
       /* 조명 */
       for (let x=-29; x<-4.5; x+=2.4) downlight(g, B, x, CZ, h, '#ffd9a8', .3, .6);
